@@ -2677,7 +2677,7 @@ function buildBenefitsPdf(){
  /* assemble PDF with header (logo top-right) + footer on every page */
  var total=pages.length,streams=[];
  /* full-page diagonal AIBOA watermark, drawn over the content of every page */
- var wm=["q /GS1 gs 0.45 0.10 0.14 rg"],k=0.7071,wmW=109.5;
+ var wm=["q /GS1 gs 0 0 0 rg"],k=0.7071,wmW=109.5;
  for(var row=-7;row<=7;row++){
   for(var col=-5;col<=5;col++){
    var u=col*165+(row%2?82:0),v=row*92;
@@ -2720,7 +2720,7 @@ function buildBenefitsPdf(){
  }
  for(var r=0;r<total;r++){
   var pNum=firstPageObj+r*2,cNum=pNum+1;
-  obj(pNum,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+PW+" "+PH+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> /ExtGState << /GS1 << /Type /ExtGState /ca 0.13 >> >>"+(pdfLogo?" /XObject << /Im1 6 0 R >>":"")+" >> /Contents "+cNum+" 0 R >>");
+  obj(pNum,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+PW+" "+PH+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> /ExtGState << /GS1 << /Type /ExtGState /ca 0.07 >> >>"+(pdfLogo?" /XObject << /Im1 6 0 R >>":"")+" >> /Contents "+cNum+" 0 R >>");
   offsets[cNum]=pos;
   pushStr(cNum+" 0 obj\n<< /Length "+streams[r].length+" >>\nstream\n"+streams[r]+"\nendstream\nendobj\n");
  }
