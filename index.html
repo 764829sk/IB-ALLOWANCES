@@ -1979,11 +1979,6 @@ if('IntersectionObserver' in window){
 // ═══════════════════════════════════════════════════
 // ACTIONS
 // ═══════════════════════════════════════════════════
-function revealResults(){
-  if(!ready)return;
-  const r=$('#layout').getBoundingClientRect();
-  if(r.top>window.innerHeight*0.55)$('#layout').scrollIntoView({behavior,block:'start'});
-}
 function pickScale(sc){
   const same=groupOf(selScale)===groupOf(sc);
   morph(()=>{
@@ -1995,11 +1990,10 @@ function pickScale(sc){
     if(isOfficerScale(sc)&&!selRole){
       const p=$('#posting');p.classList.remove('nudge');void p.offsetWidth;p.classList.add('nudge');
     }
-    revealResults();
   });
 }
 function pickRole(r){
-  morph(()=>{selRole=r;render();}).then(revealResults);
+  morph(()=>{selRole=r;render();});
 }
 $$('.g').forEach(b=>b.addEventListener('click',()=>pickScale(b.dataset.scale)));
 $$('.rolebtn').forEach(b=>b.addEventListener('click',()=>pickRole(b.dataset.role)));
@@ -2151,6 +2145,7 @@ render();
   }
   function startAutoScroll(){
     if(autoOn||reduce) return;      // respects the "reduce motion" system setting
+    if(document.querySelector('.g[aria-checked="true"]')) return; // never auto scroll once a scale is chosen
     autoOn=true;
     autoPos=window.scrollY; autoSet=Math.round(autoPos);   // continue from the current position
     document.documentElement.style.scrollBehavior='auto';  // smooth-scroll CSS would fight the steps
@@ -2556,12 +2551,24 @@ hwIdle(function prepPdfLogo(){
     var b64=c.toDataURL("image/jpeg",0.88).split(",")[1];
     var bin=atob(b64),bytes=new Uint8Array(bin.length);
     for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-    pdfLogo={bytes:bytes,w:277,h:321};
+    pdfLogo={bytes:bytes,w:277,h:321,mark:makePdfMark(img)};
    }catch(e){}
   };
   img.src=mm[1];
  }catch(e){}
 });
+function makePdfMark(img){
+ var c=document.createElement("canvas");c.width=831;c.height=963;
+ var x=c.getContext("2d");
+ x.fillStyle="#fff";x.fillRect(0,0,831,963);
+ x.drawImage(img,0,0,831,963);
+ var d=x.getImageData(0,0,831,963),p=d.data;
+ for(var j=0;j<p.length;j+=4)p[j]=p[j+1]=p[j+2]=Math.round(.299*p[j]+.587*p[j+1]+.114*p[j+2]);
+ x.putImageData(d,0,0);
+ var bin=atob(c.toDataURL("image/jpeg",0.85).split(",")[1]),bytes=new Uint8Array(bin.length);
+ for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ return {bytes:bytes,w:831,h:963};
+}
 function ensurePdfLogo(){
  if(pdfLogo)return;
  try{
@@ -2574,7 +2581,7 @@ function ensurePdfLogo(){
   var b64=c.toDataURL("image/jpeg",0.88).split(",")[1];
   var bin=atob(b64),bytes=new Uint8Array(bin.length);
   for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-  pdfLogo={bytes:bytes,w:277,h:321};
+  pdfLogo={bytes:bytes,w:277,h:321,mark:makePdfMark(img)};
  }catch(e){}
 }
 function pdfClean(t){
@@ -2676,17 +2683,9 @@ function buildBenefitsPdf(){
  if(foot&&pdfClean(foot.textContent)){y-=4;para(foot.textContent,8,false,"0.45 0.48 0.55",0,11);}
  /* assemble PDF with header (logo top-right) + footer on every page */
  var total=pages.length,streams=[];
- /* full-page diagonal AIBOA watermark, drawn over the content of every page */
- var wm=["q /GS1 gs 0 0 0 rg"],k=0.7071,wmW=109.5;
- for(var row=-7;row<=7;row++){
-  for(var col=-5;col<=5;col++){
-   var u=col*165+(row%2?82:0),v=row*92;
-   var cx=PW/2+(u-v)*k,cy=PH/2+(u+v)*k;
-   if(cx<-40||cx>PW+40||cy<-40||cy>PH+40)continue;
-   wm.push("BT /F2 34 Tf "+k+" "+k+" "+(-k)+" "+k+" "+(cx-k*wmW/2+k*12).toFixed(1)+" "+(cy-k*wmW/2-k*12).toFixed(1)+" Tm (AIBOA) Tj ET");
-  }
- }
- wm.push("Q");
+ /* one large, faint logo watermark centred on every page */
+ var wm=[],wmW=460,wmH=wmW*321/277;
+ if(pdfLogo)wm.push("q /GS1 gs "+wmW+" 0 0 "+wmH.toFixed(1)+" "+((PW-wmW)/2).toFixed(1)+" "+((PH-wmH)/2).toFixed(1)+" cm /Im2 Do Q");
  for(var p=0;p<total;p++){
   var head=[];
   head.push("0.04 0.08 0.19 rg 0 "+(PH-78)+" "+PW+" 78 re f");
@@ -2705,7 +2704,7 @@ function buildBenefitsPdf(){
  function pushStr(str){var b=new Uint8Array(str.length);for(var i=0;i<str.length;i++)b[i]=str.charCodeAt(i)&255;chunks.push(b);pos+=b.length;}
  function pushBytes(b){chunks.push(b);pos+=b.length;}
  function obj(num,body){offsets[num]=pos;pushStr(num+" 0 obj\n"+body+"\nendobj\n");}
- var firstPageObj=pdfLogo?7:6,pageNums=[];
+ var firstPageObj=pdfLogo?8:6,pageNums=[];
  for(var q=0;q<total;q++)pageNums.push((firstPageObj+q*2)+" 0 R");
  pushStr("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
@@ -2717,10 +2716,13 @@ function buildBenefitsPdf(){
   offsets[6]=pos;
   pushStr("6 0 obj\n<< /Type /XObject /Subtype /Image /Width "+pdfLogo.w+" /Height "+pdfLogo.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+pdfLogo.bytes.length+" >>\nstream\n");
   pushBytes(pdfLogo.bytes);pushStr("\nendstream\nendobj\n");
+  var mk=pdfLogo.mark;offsets[7]=pos;
+  pushStr("7 0 obj\n<< /Type /XObject /Subtype /Image /Width "+mk.w+" /Height "+mk.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+mk.bytes.length+" >>\nstream\n");
+  pushBytes(mk.bytes);pushStr("\nendstream\nendobj\n");
  }
  for(var r=0;r<total;r++){
   var pNum=firstPageObj+r*2,cNum=pNum+1;
-  obj(pNum,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+PW+" "+PH+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> /ExtGState << /GS1 << /Type /ExtGState /ca 0.07 >> >>"+(pdfLogo?" /XObject << /Im1 6 0 R >>":"")+" >> /Contents "+cNum+" 0 R >>");
+  obj(pNum,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+PW+" "+PH+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> /ExtGState << /GS1 << /Type /ExtGState /ca 0.10 /BM /Multiply >> >>"+(pdfLogo?" /XObject << /Im1 6 0 R /Im2 7 0 R >>":"")+" >> /Contents "+cNum+" 0 R >>");
   offsets[cNum]=pos;
   pushStr(cNum+" 0 obj\n<< /Length "+streams[r].length+" >>\nstream\n"+streams[r]+"\nendstream\nendobj\n");
  }
