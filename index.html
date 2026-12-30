@@ -4,9 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0B1430">
+<script>/* Home reload: open from the holiday calendar, never restore scroll */
+(function(){try{if(sessionStorage.getItem("hw-home-calendar")==="1"||sessionStorage.getItem("hw-home-top")==="1"){sessionStorage.removeItem("hw-home-calendar");sessionStorage.removeItem("hw-home-top");if("scrollRestoration" in history)history.scrollRestoration="manual";var cancelled=false;var cancel=function(){cancelled=true;};["wheel","touchmove","keydown"].forEach(function(ev){window.addEventListener(ev,cancel,{passive:true});});var toCal=function(){if(cancelled)return;var el=document.getElementById("holiday-calendar")||document.getElementById("hol-cal-card");if(!el)return;var hdr=document.querySelector(".top");var off=(hdr?hdr.getBoundingClientRect().height:0)+8;var y=el.getBoundingClientRect().top+window.scrollY-off;if(y<0)y=0;try{window.scrollTo({top:y,left:0,behavior:"instant"});}catch(e){window.scrollTo(0,y);}};document.addEventListener("DOMContentLoaded",toCal);window.addEventListener("load",toCal);window.addEventListener("pageshow",toCal);if(window.requestAnimationFrame)requestAnimationFrame(toCal);[0,50,300,700,1200,1800,2200,2600,2900].forEach(function(ms){setTimeout(toCal,ms);});}}catch(e){}})();
+</script>
 <style>/* critical first paint: paint the navy splash background immediately, before fonts/CSS finish parsing */
 html{background:#070D1A;color-scheme:dark}body{margin:0;background:#070D1A}
 #site-splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(900px 520px at 8% -8%,rgba(224,37,46,.28),transparent 60%),radial-gradient(800px 600px at 100% 4%,rgba(70,110,230,.30),transparent 62%),linear-gradient(180deg,#0A1224,#070D1A)}
+/* allowances page */
+.pg-back{display:inline-flex;align-items:center;gap:8px;margin:14px 0 12px;padding:10px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;color:#FFE9B0;background:#0B1430;border:1px solid rgba(255,233,176,.45)}
+@media screen{
+ body.pg-res #hero,body.pg-res #picker,body.pg-res #state{display:none!important}
+ body:not(.pg-res) #layout,body:not(.pg-res) #ctx{display:none!important}
+}
+@media print{.pg-back{display:none}}
 </style>
 <title>Indian Bank – Allowances &amp; Benefits (IBOF AIBOA)</title>
 <style>
@@ -862,7 +872,8 @@ body::after{content:"";position:fixed;inset:0;z-index:65;pointer-events:none;
 .emblem{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
 .top:hover .emblem{transform:rotate(-6deg) scale(1.07)}
 /* floating action dock: share / top */
-.hw-dock{position:fixed;right:14px;bottom:82px;z-index:72;display:flex;flex-direction:column;gap:9px}
+.hw-dock{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:72;display:flex;flex-direction:column;gap:9px}
+.hw-dock .hw-home{opacity:1;visibility:visible;transform:none}
 .hw-dock button{width:46px;height:46px;border-radius:50%;cursor:pointer;display:grid;place-items:center;color:#fff;
  background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.24);
  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
@@ -877,7 +888,7 @@ body::after{content:"";position:fixed;inset:0;z-index:65;pointer-events:none;
  padding:11px 20px;border-radius:999px;font-size:14px;font-weight:650;color:#fff;background:rgba(10,18,36,.88);
  border:1px solid rgba(245,208,138,.45);box-shadow:0 18px 40px -12px rgba(0,0,0,.8);transition:.4s cubic-bezier(.2,.9,.3,1)}
 .hw-toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:639px){.hw-dock{right:10px;bottom:74px}.hw-dock button{width:43px;height:43px}}
+@media(max-width:639px){.hw-dock{right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(74px + env(safe-area-inset-bottom,0px))}.hw-dock button{width:43px;height:43px}}
 @media(prefers-reduced-motion:reduce){
  .hw-grain,.hero::before,.hero h1,.eyebrow::after{animation:none!important}
  #hw-stars,.hw-spot{display:none!important}
@@ -1068,6 +1079,20 @@ body::after{background:radial-gradient(120% 90% at 50% 40%,transparent 62%,rgba(
  .aiboa-logo{width:min(58%,215px);filter:saturate(1.18) contrast(1.07) drop-shadow(0 18px 20px rgba(0,0,0,.6))}
  .picker,.sheet,.state,.callout,.search input,.rail ol,.hw-dock button{-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+/* Logo fix: calendar makes hero taller; keep art at top, fully inside hero,
+   and cancel scroll-parallax sinking/clipping at hero bottom. */
+.hero-grid{align-items:start}
+.hero-art{align-self:start;transform:none!important;overflow:visible}
+@media(min-width:860px){
+ .hero-art{height:360px;margin-top:6px}
+ .aiboa-logo{width:min(56%,258px)}
+}
+@media(max-width:859px){
+ .hero-art{height:252px;margin-top:2px}
+ .aiboa-logo{width:min(48%,178px)}
+ .aiboa-ring.r1{width:min(66%,270px)}
+ .aiboa-ring.r2{width:min(78%,320px)}
+}
 }
 </style>
 </head>
@@ -1137,9 +1162,420 @@ body::after{background:radial-gradient(120% 90% at 50% 40%,transparent 62%,rgba(
   <section class="hero" id="hero">
     <div class="hero-grid">
       <div class="hero-copy">
-        <span class="eyebrow">Indian Bank · Staff Entitlements</span>
-        <h1>Allowances &amp; <span class="at-gold">Benefits</span></h1>
-        <p class="at-sub">Your complete IBOF · AIBOA entitlement book — every allowance, lease, loan and leave rule for your grade, in one place.</p>
+        <style>
+/* ── Holiday calendar (replaces Allowances & Benefits title block only) ── */
+.hol-next{margin-top:18px;margin-bottom:16px;max-width:52ch;padding:16px 18px;border-radius:18px;background:var(--glass);border:1px solid rgba(245,208,138,.35);box-shadow:var(--shine),var(--shadow)}
+.hol-next-lbl{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.hol-next b{display:block;margin-top:5px;font-size:1.25rem;line-height:1.25;color:#fff}
+.hol-next-date{display:block;margin-top:4px;font-size:14px;color:var(--ink2)}
+.hero .hol-cal-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:24px;padding:18px 18px 14px;box-shadow:var(--shine),var(--shadow);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%)}
+.hol-cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:13px}
+.hol-cal-nav{display:flex;align-items:center;gap:9px}
+.hol-cal-nav-btn{width:32px;height:32px;border-radius:10px;border:1px solid var(--glass-border);background:rgba(255,255,255,.07);color:var(--gold);font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;font-family:inherit}
+.hol-cal-nav-btn:hover:not(:disabled){background:rgba(245,208,138,.16);border-color:rgba(245,208,138,.5)}
+.hol-cal-nav-btn:disabled{opacity:.3;cursor:not-allowed}
+.hol-cal-month{font-size:16px;font-weight:800;color:#fff;min-width:140px;text-align:center;letter-spacing:-.01em}
+.hol-cal-state-row{display:flex;align-items:center;gap:6px}
+.hol-cal-pin{font-size:12px}
+.hol-cal-state-select{padding:8px 10px;border:1px solid var(--glass-border);border-radius:12px;background:#0B1430;font-size:12px;font-weight:700;color:var(--gold);font-family:inherit;outline:none;max-width:180px}
+.hol-cal-state-select:focus{border-color:rgba(245,208,138,.6)}
+.hol-cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:5px}
+.hol-cal-weekdays span{text-align:center;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.hol-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.hol-cal-day{position:relative;aspect-ratio:1;border-radius:10px;background:rgba(255,255,255,.045);border:1px solid var(--rule);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.hol-cal-day.is-pad{background:transparent;border-color:transparent}
+.hol-cal-day.is-off{background:rgba(255,255,255,.02);color:var(--mute)}
+.hol-cal-day.is-holiday{background:linear-gradient(150deg,rgba(245,208,138,.32),rgba(245,208,138,.10));border-color:rgba(245,208,138,.55);color:#FFE9B0;font-weight:800}
+.hol-cal-day.is-today{box-shadow:0 0 0 2px var(--red) inset}
+.hcd-num{line-height:1}
+.hcd-dot{width:4px;height:4px;border-radius:50%;background:var(--gold);margin-top:3px}
+.hol-cal-legend{display:flex;gap:14px;flex-wrap:wrap;margin:12px 2px 2px}
+.hcl-item{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:var(--mute)}
+.hcl-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;display:inline-block}
+.hcl-dot.hcl-hol{background:var(--gold)}
+.hcl-dot.hcl-off{background:var(--rule-strong)}
+.hcl-dot.hcl-today{background:transparent;box-shadow:0 0 0 2px var(--red) inset}
+.hol-cal-list{margin-top:10px;border-top:1px solid var(--rule);padding-top:8px;display:flex;flex-direction:column;gap:1px}
+.hol-cal-list-item{display:flex;align-items:center;gap:11px;padding:7px 4px;border-radius:8px}
+.hol-cal-list-item:hover{background:rgba(245,208,138,.08)}
+.hcli-date{flex:0 0 38px;text-align:center;color:var(--gold)}
+.hcli-date span{display:block;font-size:15px;font-weight:800;line-height:1}
+.hcli-date small{display:block;font-size:8.5px;font-weight:700;text-transform:uppercase;color:var(--mute);margin-top:2px;letter-spacing:.04em}
+.hcli-label{font-size:12.5px;font-weight:600;color:var(--ink);flex:1}
+.hol-cal-empty{font-size:12.5px;color:var(--mute);text-align:center;padding:12px 6px}
+.hol-cal-src{margin-top:10px;font-size:11px;line-height:1.5;color:var(--mute)}
+@keyframes calSlideNext{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes calSlidePrev{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes calFadeIn{from{opacity:0}to{opacity:1}}
+.cal-anim-next{animation:calSlideNext .32s ease both}
+.cal-anim-prev{animation:calSlidePrev .32s ease both}
+.cal-anim-fade{animation:calFadeIn .3s ease both}
+@media(max-width:420px){.hol-cal-day{font-size:10.5px;border-radius:8px}.hcd-dot{width:3px;height:3px}.hol-cal-month{font-size:14px;min-width:auto}.hol-cal-state-select{max-width:126px;font-size:11px;padding:7px 8px}.hero .hol-cal-card{padding:14px 12px 12px}}
+        </style>
+        <span class="eyebrow" id="holiday-calendar">Indian Bank · Bank Holidays</span>
+        <h1>Holiday <span class="at-gold">Calendar</span></h1>
+        <div class="hol-next" id="hol-next" aria-live="polite"></div>
+        <div class="hol-cal-card" id="hol-cal-card" aria-label="Bank holiday calendar">
+          <div class="hol-cal-head">
+            <div class="hol-cal-nav">
+              <button type="button" class="hol-cal-nav-btn" id="hol-cal-prev" onclick="holCalNav(-1)" aria-label="Previous month">&#8249;</button>
+              <div class="hol-cal-month" id="hol-cal-month">&ndash;</div>
+              <button type="button" class="hol-cal-nav-btn" id="hol-cal-next" onclick="holCalNav(1)" aria-label="Next month">&#8250;</button>
+            </div>
+            <div class="hol-cal-state-row">
+              <span class="hol-cal-pin" aria-hidden="true">&#128205;</span>
+              <select class="hol-cal-state-select" id="hol-cal-state-select" onchange="holCalChangeState(this.value)" aria-label="Select state">
+                <option value="">Select state&hellip;</option>
+              </select>
+            </div>
+          </div>
+          <div class="hol-cal-weekdays" aria-hidden="true">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div class="hol-cal-grid" id="hol-cal-grid"></div>
+          <div class="hol-cal-legend">
+            <span class="hcl-item"><i class="hcl-dot hcl-hol"></i>Bank Holiday</span>
+            <span class="hcl-item"><i class="hcl-dot hcl-off"></i>Weekly Off</span>
+            <span class="hcl-item"><i class="hcl-dot hcl-today"></i>Today</span>
+          </div>
+          <div class="hol-cal-list" id="hol-cal-list"></div>
+          <p class="hol-cal-src">State-wise bank holidays 2026–2027. 2027 list as per Circular HRMD-89/2026-27 (No. 24631) dated 28.12.2026; Chandigarh &amp; Ladakh to follow in a separate circular. Please verify with the official circular. Allowances &amp; benefits are below — choose your grade.</p>
+        </div>
+        <script>
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+const HOLIDAY_NAMES_2026={
+"Andaman & Nicobar":{"1-26":["Republic Day"],"3-4":["Holi"],"3-21":["Id-Ul-Fitr"],"3-26":["Ram Navami"],"4-3":["Good Friday"],"5-1":["Buddha Purnima"],"5-27":["Id-Ul-Zuha (Bakrid)"],"6-26":["Muharram"],"8-15":["Independence Day"],"8-26":["Milad-Un-Nabi or Id-E-Milad (Birthday of Prophet Mohammad’s)","Onam or Thiru Onam Day"],"10-2":["Mahatama Gandhi’s Birthday"],"10-20":["Dussehra"],"11-8":["Diwali (Deepavali)"],"11-24":["Guru Nanak’s Birthday"],"12-25":["Christmas Day"]},
+"Andhra Pradesh":{"1-15":["Makara Sankranti"],"1-26":["Republic Day"],"2-15":["Maha Sivaratri"],"3-3":["Holi"],"3-19":["Ugadi"],"3-20":["Eid-Ul-Fitr (Ramzan)"],"3-27":["Srirama Navami"],"4-1":["Annual Closing Day"],"4-3":["Good Friday"],"4-14":["Dr. B.R.Ambedkar’s Birthday"],"5-1":["May Day"],"5-27":["Eid-Ul-Adha (Bakrid)"],"6-25":["Moharrum (Shahadat Imam Hussain Ra, 1447 Hijri)"],"8-15":["Independence Day"],"8-25":["Milad-Un-Nabi (Saws) 1447 Hijhri"],"9-4":["Sri Krishnaashtami"],"9-14":["Vinayaka Chavithi"],"10-2":["Mahatma Gandhi Jayanathi"],"10-20":["Vijaya Dasami"],"11-8":["Deepavali"],"12-25":["Christmas"]},
+"Arunachal Pradesh":{"1-1":["New Year’s Day"],"1-14":["Makar Sankranti"],"1-26":["Republic Day"],"2-20":["Statehood Day"],"3-4":["Holi"],"3-21":["Id-Ul-Fitr"],"4-1":["Annual Closing of Bank Accounts"],"4-3":["Good Friday"],"4-15":["Bahag Bihu"],"5-1":["Buddha Purnima"],"8-15":["Independence Day"],"10-2":["Mahatma Gandhi’s Birthday"],"10-19":["Dussehra (Maha Ashtami)"],"10-20":["Dussehra"],"11-8":["Diwali (Deepavali)"],"11-24":["Guru Nanak’s Birthday"],"12-1":["Indigenous Faith Day"],"12-25":["Christmas Day"]},
+"Assam":{"1-14":["Magh Bihu"],"1-26":["Republic Day"],"3-3":["Dol Jatra"],"3-21":["Id-Ul-Fitr"],"4-1":["Annual Closing of Bank Accounts"],"4-14":["Bohag Bihu"],"4-15":["Bohag Bihu"],"4-16":["Bohag Bihu"],"5-1":["May Day"],"5-27":["Id-Ul-Zuha"],"8-15":["Independence Day"],"9-12":["Tirubhav Tithi of Srimanta Sankardeva"],"9-21":["Janmotsav of Srimanta Sankardeva"],"10-2":["Birthday of Mahatma Gandhi"],"10-18":["Kati Bihu & Durga Puja"],"10-19":["Durga Puja & Vijaya Dashomi"],"10-20":["Durga Puja & Vijaya Dashomi"],"10-21":["Durga Puja & Vijaya Dashomi"],"11-8":["Kali Puja & Diwali"],"12-25":["Christmas Day"]},
+"Bihar":{"1-26":["Republic Day"],"3-3":["Holi"],"3-4":["Holi"],"3-21":["Id-Ul-Fitr (Eid)"],"3-22":["Bihar Diwas"],"3-27":["Ram Navmi"],"3-31":["Mahavir Jayanti"],"4-1":["Annual Closing of Bank Account"],"4-3":["Good Friday"],"4-14":["Birthday of Bhim Rao Ambedkar"],"5-1":["May Day (Labour Day)","Buddh Purnima"],"5-28":["Id-Uz-Zuha (Bakrid)"],"6-26":["Muharram"],"8-15":["Independence Day"],"8-26":["Birthday of Hazrat Muhammad Sahab"],"9-4":["Shri Krishna Janmashtami"],"10-2":["Mahatma Gandhi Jayanti"],"10-18":["Durga Pooja"],"10-19":["Durga Pooja"],"10-20":["Durga Pooja"],"11-8":["Deepavali"],"11-15":["Chatth Pooja"],"11-16":["Chatth Pooja"],"12-25":["Christmas Day"]},
+"Chandigarh":{"1-26":["Republic Day"],"3-4":["Holi"],"3-21":["Id-Ul-Fitr"],"3-26":["Ram Navami"],"4-1":["Annual Closing of Bank Accounts (Bank Holiday)"],"5-27":["Id-Ul-Zuha (Bakrid)"],"8-15":["Independence Day"],"9-4":["Janmashtami (Vaishnva)"],"10-2":["Mahatma Gandhi’s Birthday"],"10-20":["Dussehra"],"10-26":["Maharishi Valmiki’s Birthday"],"11-8":["Diwali (Deepavali)"],"11-9":["Govandhan Puja / Vishwakarma Day"],"11-24":["Guru Nanak’s Birthday"],"12-25":["Christmas"]},
+"Chhattisgarh":{"1-26":["Republic Day"],"2-15":["Maha Shivaratri"],"3-4":["Holi"],"3-21":["Id Ul Fitr"],"3-31":["Mahaveer Jayanti"],"4-1":["Annual Closing of Bank Accounts"],"4-3":["Good Friday"],"5-1":["Buddha Poornima"],"5-27":["Id-Ul-Zuha (Bakrid)"],"6-26":["Muharram"],"8-15":["Independence Day"],"8-26":["Id-E-Milad (Milad-Un-Nabi)"],"9-4":["Krishna Janmashtami"],"10-2":["Mahatma Gandhi’s Birthday"],"10-20":["Dussehra (Vijaya Dashmi)"],"11-8":["Diwali (Deepavali)"],"11-24":["Birthday of Guru Nanak"],"12-25":["Christmas"]},
+"Dadra & Nagar Haveli and Daman & Diu":{"1-14":["Makar Sankranti / Maghu Bihu / Pongal"],"1-26":["Republic Day"],"3-4":["Holi"],"3-19":["Chaitra Sukladi / Gudi Padava / Ugadi / Cheti Chand"],"3-21":["Id-Ul-Fitr"],"3-26":["Ram Navami"],"3-31":["Mahavir Jayanti"],"4-1":["Bank’s Annual Closing Day"],"4-3":["Good Friday"],"5-1":["Labour Day"],"8-15":["Independence Day / Parsi New Year’s Day / Nauraj"],"8-26":["Milad – Un – Nabi or Id-E-Milad (Birthday of Prophet Mohammad)"],"8-28":["Raksha Bandhan"],"9-4":["Janmashtami"],"9-14":["Ganesh Chaturthi / Vinayaka Chaturthi"],"10-2":["Mahatma Gandhi’s Birthday"],"10-20":["Dussehra (Vijay Dashmi)"],"11-9":["Govardhan Puja"],"12-25":["Christmas"]},
+"Delhi":{"1-26":["Republic Day"],"3-4":["Holi"],"3-21":["Id-Ul-Fitr"],"3-31":["Mahavir Jayanti"],"4-1":["Annual Closing of Accounts"],"4-3":["Good Friday"],"5-1":["Buddha Purnima"],"5-27":["Id-Ul-Zuha (Bakrid)"],"6-26":["Muharram"],"8-15":["Independence Day"],"8-26":["Milad-Un-Nabi or Id-E-Milad (Birthday of Prophet Mohammad)"],"10-2":["Mahatma Gandhi’s Birthday"],"10-20":["Dussehra"],"11-8":["Diwali (Deepavali)"],"11-24":["Guru Nanak’s Birthday"],"12-25":["Christmas Day"]},
+"Goa":{"1-26":["Republic Day"],"3-3":["Holi"],"3-19":["Gudi Padava"],"3-21":["Id-Ul-Fitr (Ramzan Id)"],"4-1":["Yearly Closing of Account"],"4-3":["Good Friday"],"4-14":["Birth Anniversary of Dr. Babasaheb Ambedkar"],"5-1":["May Day"],"5-28":["Id-Ul-Zuha (Bakri Id)"],"8-15":["Independence Day"],"9-14":["Hartalika / Ganesh Chaturthi (1st Day)"],"9-15":["Ganesh Chaturthi (2nd Day)"],"10-2":["Gandhi Jayanti"],"10-20":["Dussehra (Vijaya Dashmi)"],"11-8":["Diwali (Deepavali)"],"12-3":["Feast of St. Francis Xavier"],"12-19":["Goa Liberation Day"],"12-25":["Christmas Day"]},
+"Gujarat":{"1-14":["Makar Sankranti"],"1-26":["Republic Day"],"3-4":["Holi 2nd Day – Dhuleti"],"3-21":["Ramjan-Eid (Eid-Ul-Fitra) (1st Shawaal)"],"3-26":["Shree Ram Navmi"],"3-31":["Mahavir Janma Kalyanak"],"4-1":["Annual Closing of Bank Account"],"4-3":["Good Friday"],"4-14":["Dr. Baba Saheb Ambedkar’s Birthday"],"5-27":["Eid-Ul-Adha (Bakri-Eid)"],"8-15":["Independence Day"],"8-28":["Raksha Bandhan"],"9-4":["Janmashtami (Shravan Vad-8)"],"9-15":["Samvatsari (Chaturthi Paksha)"],"10-2":["Mahatma Gandhi’s Birthday"],"10-20":["Dusshera (Vijaya Dashmi) (Aaso Sud-10)"],"10-31":["Sardar Vallabhbhai Patel’s Birthday"],"11-10":["Vikram Samvant New Year Day"],"12-25":["Christmas"]},
+"Haryana":{"1-26":["Republic Day"],"3-4":["Holi"],"3-21":["Id-Ul-Fitr"],"4-1":["Annual Closing of Banks Accounts (1st April)"],"4-14":["Dr. B R Ambedkar Jayanti"],"5-1":["Buddha Purnima"],"5-27":["Id-Ul-Zuha (Bakrid)"],"6-17":["Maharana Pratap Jayanti"],"8-15":["Independence Day"],"9-4":["Janmashtami"],"10-2":["Mahatma Gandhi Jayanti"],"10-20":["Dussehra"],"10-26":["Maharishi Valmiki Jayanti"],"11-9":["Vishvakarma Day"],"11-24":["Guru Nanak Dev Jayanti"],"12-25":["Christmas Day"]},
+"Himachal Pradesh":{"1-26":["Republic Day"],"3-4":["Holi"],"3-26":["Ram Navami"],"4-3":["Good Friday"],"4-15":["Himachal Day"],"5-1":["Bhudha Purnima"],"5-27":["Id-Ul-Zuha (Bakrid)"],"6-29":["Sant Guru Kabir Jayanti (Prakat Diwas)"],"8-15":["Independence Day"],"8-28":["Raksha Bandhan (For Women Employees)"],"9-4":["Janmashtami (Vaishnva)"],"10-2":["Mahatma Gandhi's Birthday"],"10-20":["Dussehra"],"10-26":["Maharishi Valmiki’s Birthday"],"10-29":["Karva Chauth (For Women Employees)"],"11-8":["Diwali (Deepavali)"],"11-11":["Bhai Duj (For Women Employees)"],"11-24":["Guru Nanak’s Birthday"],"12-25":["Christmas Day"]},
+"Jammu & Kashmir":{"1-26":["Republic Day"],"2-15":["Mahashivratri"],"3-4":["Holi (Jammu Province Only)"],"3-17":["Shab-I-Qadr"],"3-19":["1st Navratra"],"3-20":["Jumat-Ul-Vida"],"3-21":["Eid-Ul-Fitr"],"4-1":["Yearly Closing of Banks (Banks Only)"],"4-14":["Baisakhi","Birthday of Dr. B. R. Ambedkar"],"5-1":["Buddha Purnima"],"5-27":["Eid-Ul-Azha"],"5-28":["Eid-Ul-Azha"],"6-26":["Ashoora"],"7-5":["Guru Hargobind Ji’s Birthday"],"8-15":["Independence Day"],"8-26":["Eid-I-Milad-Ul-Nabi"],"8-28":["Friday Following Eid-I-Milad-Ul-Nabi"],"9-4":["Janamashtami"],"9-23":["Birthday of Maharaja Hari Singh Ji"],"10-2":["Mahatma Gandhi’s Birthday"],"10-20":["Dussehra"],"10-26":["Accession Day"],"11-8":["Diwali"],"11-24":["Guru Nanak Dev Ji’s Birthday"],"12-25":["Christmas Day"]},
+"Jharkhand":{"1-26":["Republic Day"],"3-3":["Holika Dahan"],"3-4":["Holi"],"3-21":["Id-Ul-Fitra / Sarhul"],"3-26":["Ram Navami"],"3-31":["Mahavir Jayanti"],"4-1":["Annual Closing of Bank Accounts"],"4-3":["Good Friday"],"4-14":["Ambedkar Jayanti"],"5-1":["Buddha Purnima / Birthday of Pandit Raghunath Murmu"],"5-27":["Id-Ul-Zuha (Bakrid)"],"6-26":["Muharram"],"8-15":["Independence Day"],"8-26":["Milad-Un-Nabi or Id-E-Milad (Birthday of Prophet Mohammad)"],"9-4":["Janmashtami"],"9-22":["Karma Puja"],"10-2":["Mahatma Gandhi’s Birthday"],"10-19":["Maha Astami"],"10-20":["Maha Navami / Vijayadashmi"],"11-16":["Soorya Shashti Dala Chatth (Pratah Arghya)"],"11-24":["Gurunanak Jayanti"],"12-25":["Christmas"]},
+"Karnataka":{"1-15":["Uttarayana Punyakala / Makara Sankranti Festival"],"1-26":["Republic Day"],"3-19":["Ugadi Festival"],"3-21":["Khutub-E-Ramzan"],"3-31":["Mahaveera Jayanti"],"4-1":["Yearly Closing of Bank Accounts"],"4-3":["Good Friday"],"4-14":["Dr. B R Ambedkar Jayanthi"],"4-20":["Basava Jayanthi / Akshaya Tritiya"],"5-1":["May Day"],"5-28":["Bakrid"],"6-26":["Last Day of Moharam"],"8-15":["Independence Day"],"8-26":["Eid-Milad"],"9-14":["Varasiddhi Vinayaka Vrata"],"10-2":["Gandhi Jayanthi"],"10-20":["Mahanavami, Ayudhapooja"],"10-21":["Vijayadashmi"],"11-10":["Balipadyami, Deepavali"],"11-27":["Kanakadasa Jayanthi"],"12-25":["Christmas"]},
+"Kerala":{"1-2":["Mannam Jayanthi"],"1-26":["Republic Day"],"3-20":["Id-Ul-Fitr (Ramzan)"],"4-1":["Annual Closing of Accounts of Commercial and Co-Operative Banks"],"4-2":["Maundy Thursday"],"4-3":["Good Friday"],"4-14":["Dr. B R Ambedkar Jayanthi"],"4-15":["Vishu"],"5-1":["May Day"],"5-27":["Id-Ul-Ad’ha (Bakrid)"],"8-15":["Independence Day"],"8-25":["First Onam / Milad-I-Sherif (Birthday of Prophet Muhammed)"],"8-26":["Thiruvonam"],"8-28":["Sree Narayana Guru Jayanthi / Ayyankali Jayanthi"],"9-4":["Sreekrishna Jayanthi"],"9-21":["Sree Narayana Guru Samadhi"],"10-2":["Gandhi Jayanthi"],"10-20":["Maha Navami"],"10-21":["Vijayadasami"],"12-25":["Christmas"]},
+"Ladakh":{"1-26":["Republic Day"],"2-16":["Mela Dosmochey (Leh District & Zanskar Sub-Division Only)"],"3-4":["Holi"],"3-21":["Nauroz","Eid-Ul-Fitr"],"4-1":["Yearly Closing of Bank"],"4-14":["Birthday of Dr. B. R. Ambedkar"],"5-1":["Buddha Purnima"],"5-27":["Eid-Ul-Azha (Bakrid)"],"6-26":["Ashoora (Muharram)"],"8-4":["Chehlum (Youme-E-Arbaeen) (Kargil District Only)"],"8-15":["Independence Day"],"8-26":["Eid-I-Milad-Ul-Nabi (Birthday of Prophet Mohammad)"],"10-2":["Mahatma Gandhi’s Birthday"],"10-20":["Dussehra"],"11-8":["Diwali (Deepavali)"],"11-24":["Guru Nanak Dev Ji’s Birthday"],"12-9":["Losar"],"12-25":["Christmas Day"]},
+"Lakshadweep":{"1-14":["Pongal / Makar Sankranti"],"1-26":["Republic Day"],"3-4":["Holi"],"3-21":["Id-Ul-Fitr"],"3-26":["Ram Navami"],"3-31":["Mahavir Jayanti"],"4-1":["Annual Closing of Bank Account"],"5-1":["Budha Purnima"],"5-27":["Id-Ul-Zuha (Bakrid)"],"6-26":["Muharram"],"8-15":["Independence Day / Naoraz"],"8-26":["Onam / Milad-Un-Nabi or Id-E-Milad"],"9-4":["Janmashtami"],"9-14":["Ganesh Chaturthi / Vinayak Chaturthi"],"10-2":["Gandhi Jayanti"],"10-20":["Dussehra (Vijay Dashmi)"],"11-24":["Guru Nanak’s Birthday"],"12-25":["Christmas"]},
+"Madhya Pradesh":{"1-26":["Republic Day"],"3-3":["Holi"],"3-21":["Id-Ul-Fitr"],"3-27":["Ram Navami"],"3-31":["Mahaveer Jayanti"],"4-1":["Annual Closing of Bank Accounts"],"4-3":["Punya Shukravar (Good Friday)"],"5-1":["Buddha Poornima"],"5-27":["Eid-Ul-Zuha"],"6-26":["Moharram"],"8-15":["Independence Day"],"8-26":["Milad-Un-Nabi"],"8-28":["Raksha Bandhan"],"9-4":["Jamashtami"],"10-2":["Gandhi Jayanti"],"10-20":["Dusshera (Vijayadashmi)"],"11-9":["Govardhan Puja"],"11-24":["Gurunanak Jayanti"],"12-25":["Christmas"]},
+"Maharashtra":{"1-26":["Republic Day"],"2-15":["Mahashivratri"],"2-19":["Chhartapati Shivaji Maharaj Jayanti"],"3-3":["Holi (Second Day)"],"3-19":["Gudhi Padwa"],"3-21":["Ramzan-Id (Id-Ul-Fitr) (Shawal-1)"],"3-26":["Ram Navami"],"3-31":["Mahavir Janmakalyanak"],"4-1":["Annual Closing of Bank Accounts"],"4-3":["Good Friday"],"4-14":["Dr. Babasaheb Ambedkar Jayanti"],"5-1":["Maharashtra Din","Buddha Pournima"],"5-28":["Bakri Id (Id-Uz-Zuha)"],"6-26":["Moharum"],"8-15":["Independence Day","Parsi New Year (Shahenshahi)"],"8-26":["Id-E-Milad"],"9-14":["Ganesh Chaturthi"],"10-2":["Mahatma Gandhi Jayanti"],"10-20":["Dasara"],"11-8":["Diwali Amavasya (Laxmi Pujan)"],"11-10":["Diwali (Bali Pratipada)"],"11-24":["Guru Nanak Jayanti"],"12-25":["Christmas"]},
+"Mahe":{"1-1":["New Year"],"1-26":["Republic Day"],"3-20":["Ramzan (Id-Ul-Fitr)"],"4-1":["Annual Closing of Bank Accounts"],"4-3":["Good Friday"],"4-14":["Vishu 1st Day / Dr. Ambedkar’s Birthday"],"4-15":["Vishu 2nd Day"],"5-1":["May Day"],"5-27":["Bakrid (Id-Ul-Alha)"],"8-15":["Independence Day"],"8-25":["Onam 1st Day / Milad-Un-Nabi (Birthday of Prophet Mohammad)"],"8-26":["Onam 2nd Day"],"10-2":["Gandhi Jayanthi"],"10-15":["St. Theresa Festival"],"10-19":["Maha Navami"],"11-1":["Puducherry Liberation Day"],"11-8":["Deepavali"],"12-25":["Christmas"]},
+"Manipur":{"1-1":["New Year Day / Gaan-Ngai"],"1-26":["Republic Day"],"2-15":["Lui-Ngai-Ni"],"3-4":["Yaosang 2nd Day"],"3-19":["Sajibu Nongmapanba (Cheiraoba)"],"3-21":["Id-Ul-Fitr"],"4-1":["Yearly Closing of Banks Account"],"4-3":["Good Friday"],"4-14":["Cheiraoba"],"5-1":["May Day (Labour Day)"],"5-27":["Id-Ul-Zuha (Bakrid)"],"7-16":["Kang (Rathajatra)"],"8-13":["Patriot’s Day"],"8-15":["Independence Day"],"8-26":["Mild-Un-Nabi"],"10-2":["Gandhi Jayanti"],"10-19":["Durga Ashtami"],"11-1":["Kut"],"11-9":["Diwali (Dipavali)"],"11-11":["Ningol Chakkouba"],"12-25":["Christmas"]},
+"Meghalaya":{"1-1":["New Year's Day"],"1-26":["Republic Day"],"3-4":["Holi"],"3-21":["Id-Ul-Fitr"],"4-3":["Good Friday"],"5-27":["Id-Uz-Zuha (Bakrid)"],"7-9":["Beh Deinkhlam"],"7-17":["Death Anniversary of U Tirot Sing"],"8-15":["Independence Day"],"9-4":["Janmashtami"],"10-2":["Mahatma Gandhi's Birthday"],"10-19":["Maha Navami / Dussehra"],"10-20":["Maha Dashami"],"11-8":["Diwali (Deepavali)"],"11-13":["Wangala Festival"],"11-23":["Seng Kut Snem"],"12-12":["Death Anniversary of Pa-Togan Nengminja Sangma"],"12-18":["Death Anniversary of U Soso Tham"],"12-24":["Christmas Festival"],"12-25":["Christmas Festival"],"12-26":["Christmas Festival"],"12-30":["Death Anniversary of U Kiang Nongbah"]},
+"Mizoram":{"1-1":["New Year’s Day"],"1-2":["New Year Celebration"],"1-26":["Republic Day"],"2-20":["State Day"],"3-4":["Holi"],"3-13":["Chapchar Kut"],"3-21":["Id-Ul-Fitr"],"3-26":["Ram Navami"],"4-3":["Good Friday"],"5-1":["Buddha Purnima"],"5-27":["Id –Ul –Zuha (Bakrid)"],"6-15":["Yma Day"],"6-26":["Muharram"],"6-30":["Remna Ni"],"7-6":["Mhip Day"],"8-15":["Independence Day"],"9-4":["Janmashtami"],"10-2":["Mahatma Gandhi’s Birthday"],"10-19":["Dussehra (Mahashtami)"],"10-20":["Dussehra"],"11-24":["Guru Nanak’s Birthday"],"12-24":["Christmas Eve"],"12-25":["Christmas Day"],"12-31":["New Year Eve"]},
+"Nagaland":{"1-1":["New Year’s Day"],"1-26":["Republic Day"],"3-21":["Id-Ul-Fitr"],"4-1":["Bank’s Holiday (Annual Account Closing)"],"4-3":["Good Friday"],"5-27":["Id-Ul-Zuha (Bakrid)"],"8-15":["Independence Day"],"10-2":["Mahatma Gandhi’s Birthday"],"10-19":["Dussehra (Durga Puja)"],"10-20":["Dussehra (Durga Puja)"],"11-8":["Diwali (Deepavali)"],"11-24":["Guru Nanak’s Birthday"],"12-1":["State Inauguration Day"],"12-24":["Christmas"],"12-25":["Christmas"],"12-26":["Christmas"],"12-27":["Christmas"]},
+"Odisha":{"1-14":["Makar Sankranti"],"1-23":["Subash Chandra Bose Jayanti / Vir Surendrasai Jayanti / Basanta Panchami"],"1-26":["Republic Day"],"3-4":["Holi"],"3-21":["Id-Ul-Fitre"],"3-27":["Shree Rama Navami"],"4-1":["Annual Closing of Bank Accounts"],"4-3":["Good Friday"],"4-14":["Dr. B R Ambedkar Jayanti / Maha Visuva Sankranti"],"6-15":["Raja Sankranti"],"7-16":["Rath Yatra"],"8-15":["Independence Day"],"9-4":["Janmasthami"],"9-14":["Ganesh Puja"],"9-15":["Nuakhai"],"10-2":["Gandhi Jayanti"],"10-19":["Mahanavami"],"10-20":["Vijaya Dasami"],"11-24":["Rahas Purnima"],"12-25":["X-Mas Day"]},
+"Pondicherry & Karaikal":{"1-1":["New Year"],"1-15":["Pongal"],"1-16":["Thiruvalluvar Day / Mattu Pongal"],"1-26":["Republic Day"],"3-20":["Ramzan (Id-Ul-Fitr)"],"4-1":["Annual Closing of Bank Accounts"],"4-3":["Good Friday"],"4-14":["Tamil New Year / Dr Ambedkar’s Birthday"],"5-1":["May Day"],"5-28":["Bakrid (Id-Ul-Alha)"],"8-15":["Independence Day"],"8-26":["Milad-Un-Nabi (Birthday of Prophet Mohammad)"],"9-14":["Vinayagar Chathurthi"],"10-2":["Gandhi Jayanthi"],"10-19":["Saraswathi Pooja / Ayudha Pooja"],"11-1":["Puducherry Liberation Day"],"11-8":["Deepavali"],"12-25":["Christmas"]},
+"Punjab":{"1-26":["Republic Day"],"3-4":["Holi"],"3-21":["Id-Ul-Fitr"],"4-1":["Bank Holiday (Annual Account Closing Day)"],"5-1":["May Day"],"5-27":["Eid-Ul-Zuha (Bakrid)"],"8-15":["Independence Day"],"9-4":["Janam Ashtami"],"10-2":["Birthday of Mahatma Gandhi Ji"],"10-20":["Dussehra"],"10-26":["Birthday of Maharishi Valmiki Ji"],"11-9":["Vishwakarma Day"],"11-24":["Birthday of Sri Guru Nanak Dev Ji"],"12-14":["Martyrdom Day of Sri Guru Teg Bahadur Ji"],"12-25":["Christmas Day"],"12-28":["Shaheedi Sabha, Shri Fatehgarh Sahib"]},
+"Rajasthan":{"1-26":["Republic Day"],"3-3":["Dhulandi"],"3-21":["Id Ul Fitr"],"3-26":["Ramnavami"],"3-31":["Shri Mahaveer Jayanti"],"4-1":["Annual Closing of Bank Accounts"],"4-14":["Dr. Ambedkar Jayanti"],"5-28":["Eid-Ul-Zuha"],"8-15":["Independence Day"],"8-28":["Rakshabandhan"],"9-4":["Srikrishna Janmashtami"],"10-2":["Mahatma Gandhi Jayanti"],"10-20":["Vijaya Dashmi"],"11-9":["Govardhan Pooja"],"11-24":["Guru Nanak Jayanti"],"12-25":["Christmas"]},
+"Sikkim":{"1-1":["New Year’s Day"],"1-15":["Maghe Sankranti"],"1-26":["Republic Day"],"2-18":["Losar"],"3-3":["Holi"],"3-21":["Id-Ul-Fitr"],"3-27":["Ramnawami (Chaite Dasain)"],"4-1":["Yearly Closing of Bank Accounts"],"4-3":["Good Friday"],"4-14":["Dr B R Ambedkar Jayanti"],"5-16":["State Day"],"5-31":["Saga Dawa"],"7-18":["Drukpa Tshe-Zi"],"8-8":["Tendong Lho Rum Faat"],"8-15":["Independence Day"],"8-28":["Pang-Lhabsol"],"9-4":["Janmasthami"],"9-25":["Indrajatra"],"10-2":["Gandhi Jayanti"],"10-21":["Durga Puja (Dasain)"],"10-22":["Durga Puja (Dasain)"],"10-23":["Durga Puja (Dasain)"],"11-9":["Laxmi Puja (Deepawali)"],"11-10":["Laxmi Puja (Deepawali)"],"11-11":["Laxmi Puja (Deepawali)"],"12-9":["Losoong / Namsoong"],"12-10":["Losoong / Namsoong"],"12-11":["Losoong / Namsoong"],"12-25":["Christmas"]},
+"Tamil Nadu":{"1-1":["New Year’s Day"],"1-15":["Pongal"],"1-16":["Thiruvalluvar Day"],"1-17":["Uzhavar Thirunal"],"1-26":["Republic Day"],"2-1":["Thai Poosam"],"3-19":["Telugu New Year’s Day"],"3-21":["Ramzan (Idu’l Fitr)"],"3-31":["Mahaveer Jayanti"],"4-1":["Annual Closing of Accounts for Commercial Banks and Co-Operative Banks"],"4-3":["Good Friday"],"4-14":["Tamil New Year’s Day / Dr. B R Ambedkar’s Birthday"],"5-1":["May Day"],"5-28":["Bakrid (Idul Azha)"],"6-26":["Muharram (Yaom-E-Shahadath)"],"8-15":["Independence Day"],"8-26":["Milad-Un-Nabi (Prophet’s Birthday)"],"9-4":["Krishna Jayanthi"],"9-14":["Vinayakar Chathurthi"],"10-2":["Gandhi Jayanthi"],"10-19":["Ayutha Pooja"],"10-20":["Vijaya Dasami"],"11-8":["Deepavali"],"12-25":["Christmas"]},
+"Telangana":{"1-15":["Sankranti / Pongal"],"1-26":["Republic Day"],"2-15":["Maha Shivaratri"],"3-3":["Holi"],"3-19":["Ugadi"],"3-21":["Eid-Ul-Fitr (Ramzan)"],"3-27":["Sri Rama Navami"],"4-1":["Annual Closing of Accounts Day"],"4-3":["Good Friday"],"4-5":["Babu Jagjivan Ram’s Birthday"],"4-14":["Dr. B R Ambedkar’s Birthday"],"5-1":["May Day"],"5-27":["Eidul Azha (Bakrid)"],"6-26":["Shahadat Imam Hussain (R.A.) 10th Moharam"],"8-15":["Independence Day"],"8-26":["Eid Miladun Nabi"],"9-4":["Sri Krishna Astami"],"9-14":["Vinayaka Chavithi"],"10-2":["Mahatma Gandhi Jayanthi"],"10-20":["Vijaya Dasami"],"11-8":["Deepavali"],"11-24":["Kartika Purnima / Guru Nanak’s Birthday"],"12-25":["Christmas"]},
+"Tripura":{"1-23":["Birthday of Netaji Subhash Chandra Bose"],"1-26":["Republic Day"],"3-4":["Holi"],"3-21":["Id-Ul-Fitr"],"4-1":["Yearly Bank Closing Day"],"4-14":["Biju / Buisu Festival"],"4-15":["Bengali New Year’s Day"],"4-21":["Garia Puja"],"5-1":["Buddha Purnima"],"5-26":["Birthday of Kazi Nazrul Islam"],"5-27":["Id-Ul-Zuha (Bakrid)"],"6-26":["Muharram"],"7-22":["Kharchi Puja"],"8-4":["Ker Puja"],"8-15":["Independence Day"],"8-19":["Birthday of Maharaja Bir Bikram Kishore Manikya Bahadur"],"10-2":["Mahatma Gandhi’s Birthday"],"10-17":["Maha Saptami"],"10-19":["Maha Ashtami"],"10-20":["Maha Navami"],"10-21":["Vijaya Dashami"],"10-26":["Laxmi Puja"],"11-9":["Diwali"],"12-25":["Christmas Day"]},
+"Uttar Pradesh":{"1-3":["Birthday of Hazrat Ali"],"1-26":["Republic Day"],"2-15":["Mahashivratri"],"3-2":["Holika Dahan"],"3-4":["Holi"],"3-21":["Id-Ul-Fitr"],"3-26":["Ram Navami"],"3-31":["Mahaveer Jayanti"],"4-1":["Annual Closing of Bank Accounts"],"4-3":["Good Friday"],"4-14":["Dr. Bhimrao Ambedkarji’s Birthday"],"5-1":["Buddha Purnima"],"5-27":["Id-Ul-Zuha (Bakrid)"],"6-26":["Moharram"],"8-15":["Independence Day"],"8-26":["Eid-E-Milad / Barawafat"],"8-28":["Raksha Bandhan"],"9-4":["Janmashtami"],"10-2":["Mahatma Gandhi Jayanti"],"10-20":["Dusshera (Mahanavmi) / Vijayadashmi"],"11-8":["Deepavali"],"11-9":["Gowardhan Pooja"],"11-11":["Bhaiyaduj / Chitra Gupt Jayanti"],"11-24":["Gurunanak Jayanti / Kartik Purnima"],"12-25":["Christmas Day"]},
+"Uttarakhand":{"1-26":["Republic Day"],"2-15":["Mahashiv Ratri"],"3-3":["Holika Dahan"],"3-4":["Holi"],"3-21":["Id-Ul-Fitr"],"3-26":["Ram Navami"],"4-1":["Annual Closing of Accounts for Commercial Banks"],"4-3":["Good Friday"],"4-14":["Dr. Bhim Rao Ambedkar Jayanti"],"5-1":["Buddha Poornima"],"5-27":["Id-Ul-Zuha (Bakrid)"],"7-16":["Harela"],"8-15":["Independence Day"],"8-26":["Eid-E-Milad / Milad-Un-Nabi Barawafat"],"8-28":["Raksha Bandhan"],"9-4":["Janmashtami"],"10-2":["Mahatma Gandhi Jayanti"],"10-20":["Dusshera (Vijyadashmi)"],"11-8":["Deepavali"],"11-10":["Deepavali (Gowardhan Pooja)"],"11-20":["Egaas – Bagwaal"],"11-24":["Gurunanak Jayanti"],"12-25":["Christmas Day"]},
+"West Bengal":{"1-1":["New Year’s Day"],"1-12":["Birthday of Swami Vivekananda"],"1-23":["Netaji’s Birthday","Saraswati Puja (Sree Panchami)"],"1-26":["Republic Day"],"3-3":["Doljatra"],"3-21":["Eid-Ul-Fitr"],"3-26":["Ramnavami"],"3-31":["Mahavir Jayanti"],"4-1":["Yearly Closing of Bank Account"],"4-3":["Good Friday"],"4-14":["Birthday of Dr. B R Ambedkar"],"4-15":["Bengali New Year’s Day (Nababarsha)"],"5-1":["May Day","Buddha Purnima"],"5-9":["Birthday of Rabindranath Tagore"],"5-27":["Id-Ul-Zoha (Bakrid)"],"6-26":["Muharram"],"8-15":["Independence Day"],"9-4":["Janmastami"],"10-2":["Birthday of Gandhiji"],"10-10":["Mahalaya"],"10-19":["Durga Puja, Maha Astami"],"10-20":["Durga Puja, Maha Nabami"],"10-21":["Durga Puja, Dasami"],"11-11":["Bhratridwitiya"],"11-24":["Birthday of Guru Nanak"],"12-25":["Christmas Day"]},
+"Yanam":{"1-1":["New Year"],"1-15":["Pongal (Makara Sankranthi)"],"1-16":["Kanuma"],"1-26":["Republic Day"],"3-20":["Ugadi / Ramzan (Id-Ul-Fitr)"],"4-1":["Annual Closing of Bank Accounts"],"4-3":["Good Friday"],"4-14":["Dr. Ambedkar’s Birthday"],"5-1":["May Day"],"5-28":["Bakrid (Id-Ul-Alha)"],"8-15":["Independence Day"],"8-26":["Milad-Un-Nabi (Birthday of Prophet Mohammad)"],"9-14":["Vinayagar Chathurthi"],"10-2":["Gandhi Jayanthi"],"10-19":["Maha Navami / Ayudha Pooja"],"11-1":["Puducherry Liberation Day"],"11-8":["Deepavali"],"12-25":["Christmas"]}
+};
+
+// HOLIDAY CALENDAR DATA — 2027, from circular HRMD-89/2026-27 (No. 24631,
+// dated 28.12.2026). Chandigarh and Ladakh are to follow in a separate circular.
+const HOLIDAY_NAMES_2027={
+"Andaman & Nicobar":{"1-15":["Pongal"],"1-26":["Republic Day"],"3-10":["Id-Ul-Fitr"],"3-23":["Holi"],"3-26":["Good Friday"],"4-15":["Ram Navami"],"5-17":["Id-Ul-Zuha (Bakrid)"],"5-20":["Budha Purnima"],"6-16":["Muharram"],"8-15":["Independence Day","Milad-Un-Nabi Or Id-E-Milad (Birthday of Prophet Mohammad)"],"8-25":["Janmashtami (Vaishnava)"],"10-2":["Mahatma Gandhi’s Birthday"],"10-9":["Dussehra (Vijaya Dashmi)"],"10-29":["Diwali (Deepavali)"],"11-4":["Pratihar Shashthi Or Surya Shashthi (Chhath Puja)"],"11-14":["Guru Nanak’s Birthday"],"12-25":["Christmas Day"]},
+"Andhra Pradesh":{"1-15":["Makara Sankranti"],"1-26":["Republic Day"],"3-6":["Maha Sivaratri"],"3-10":["Eid-Ul-Fitr (Ramzan)"],"3-22":["Holi"],"3-26":["Good Friday"],"4-1":["Annual Closing Day"],"4-7":["Ugadi"],"4-14":["Dr. B.R. Ambedkar’s Birthday"],"4-15":["Srirama Navami"],"5-17":["Eid-Ul-Adha (Bakrid)"],"6-16":["10th Moharrum (Shahadat Imam Hussian Ra)"],"8-15":["Independence Day / Miladi-Un-Nabi SAWS (1449 Hijri)"],"8-24":["Sri Krishnaashtami"],"9-4":["Vinayaka Chavithi"],"10-2":["Mahatma Gandhi Jayanthi"],"10-7":["Durgashtami"],"10-9":["Vijaya Dasami"],"10-29":["Deepavali"],"12-25":["Christmas"]},
+"Arunachal Pradesh":{"1-1":["New Year’s Day"],"1-14":["Makar Sankranti"],"1-26":["Republic Day"],"2-20":["Statehood Day"],"3-10":["Id-Ul-Fitr"],"3-23":["Holi"],"3-26":["Good Friday"],"4-1":["Annual Closing of Bank Accounts"],"4-15":["Bahag Bihu"],"5-20":["Buddha Purnima"],"8-15":["Independence Day"],"10-2":["Mahatma Gandhi’s Birthday"],"10-7":["Dussehra (Mahashatami)"],"10-8":["Dussehra (Mahanavmi)"],"10-29":["Diwali (Deepavali)"],"11-14":["Guru Nanak’s Birthday"],"12-1":["Indigenous Faith Day"],"12-25":["Christmas Day"]},
+"Assam":{"1-15":["Magh Bihu"],"1-26":["Republic Day"],"3-10":["Id-Ul-Fitr"],"3-22":["Dol Jatra"],"4-1":["Annual Closing of Bank Accounts"],"4-14":["Bohag Bihu"],"4-15":["Bohag Bihu"],"4-16":["Bohag Bihu"],"5-1":["May Day"],"5-17":["Id-Ul-Zuha"],"8-15":["Independence Day"],"9-2":["Tirubhav Tithi of Srimanta Sankardeva"],"10-2":["Birthday of Mahatma Gandhi"],"10-7":["Durga Puja"],"10-8":["Durga Puja"],"10-9":["Durga Puja"],"10-10":["Vijoya Dashomi/Jamotsav Sri Sri Sankardeva"],"10-18":["Kati Bihu"],"10-28":["Kali Puja & Diwali"],"12-25":["Christmas Day"]},
+"Bihar":{"1-26":["Republic Day"],"3-10":["Id-Ul-Fitr (Eid)"],"3-22":["Bihar Diwas"],"3-23":["Holi"],"3-24":["Holi"],"3-26":["Good Friday"],"4-1":["Annual Closing of Bank Account"],"4-14":["Bhim Rao Ambedkar Birth Day"],"4-15":["Ram Navmi"],"4-19":["Mahavir Jayanti"],"5-1":["May Day (Sharam Divas)"],"5-17":["Id-Uz-Zuha (Bakrid)"],"5-20":["Buddh Purnima"],"6-16":["Muharram (Youm-E-Ashura)"],"8-15":["Independence Day","Birthday of Hazrat Muhammad Sahab"],"8-25":["Shri Krishna Janmashtami"],"10-2":["Mahatma Gandhi Jayanti"],"10-7":["Durga Pooja"],"10-8":["Durga Pooja"],"10-9":["Durga Pooja"],"10-29":["Deepavali"],"11-4":["Chatth Pooja"],"11-5":["Chatth Pooja"],"12-25":["Christmas Day"]},
+"Chhattisgarh":{"1-26":["Republic Day"],"2-20":["Shant Ravidas Jayanti"],"3-6":["Maha Shivaratri"],"3-10":["Id-Ul-Fitr"],"3-22":["Holi"],"3-26":["Good Friday"],"4-1":["Annual Closing of Bank Accounts"],"4-19":["Mahavir Jayanti"],"5-17":["Id-Ul-Zuha (Bakrid)"],"5-20":["Budhha Purnima"],"6-16":["Muharram"],"8-15":["Independence Day/ Id-E-Milad (Milad-Un-Nabi)"],"8-25":["Krishna Janmashtami"],"10-2":["Mahatma Gandhi’s Birthday"],"10-10":["Dussehra (Vijaya Dashmi)"],"10-29":["Diwali (Deepavali)"],"11-14":["Birthday of Guru Nanak"],"12-25":["Christmas"]},
+"Dadra & Nagar Haveli and Daman & Diu":{"1-14":["Makar Sankranti / Maghu Bihu / Pongal"],"1-26":["Republic Day"],"3-6":["Maha Shivratri"],"3-10":["Id-Ul-Fitr"],"3-23":["Holi"],"3-26":["Good Friday"],"4-7":["Chaitra Sukladi / Gudi Padava / Ugadi / Cheti Chand/1st Navratra"],"4-15":["Ram Navami"],"4-19":["Mahavir Jayanti"],"8-15":["Independence Day / Parsi New Year’s Day / Nauraj / Milad – Un – Nabi Or Id-E-Milad (Birthday of Prophet Mohammad)"],"8-17":["Raksha Bandhan"],"8-25":["Janmashtami"],"9-4":["Ganesh Chaturthi / Vinayaka Chaturthi"],"10-2":["Mahatma Gandhi’s Birthday"],"10-8":["Dussehra (Mahanavami)"],"10-29":["Diwali (Deepavali)"],"11-4":["Pratihas Shashthi Or Surya Shashthi (Chhat Puja)"],"12-25":["Christmas Day"]},
+"Delhi":{"1-26":["Republic Day"],"3-10":["Id-Ul-Fitr"],"3-23":["Holi"],"3-26":["Good Friday"],"4-1":["Annual Closing of Accounts"],"4-19":["Mahavir Jayanti"],"5-17":["Id-Ul-Zuha (Bakrid)"],"5-20":["Budha Purnima"],"6-16":["Muharram"],"8-15":["Independence Day","Milad-Un-Nabi Or Id-E-Milad (Birthday of Prophet Mohammad)"],"10-2":["Mahatma Gandhi’s Birthday"],"10-9":["Dussehra (Vijaya Dashmi)"],"10-29":["Diwali (Deepavali)"],"11-14":["Guru Nanak’s Birthday"],"12-25":["Christmas Day"]},
+"Goa":{"1-26":["Republic Day"],"3-10":["Id-Ul-Fitr (Ramzan Id)"],"3-22":["Holi"],"3-26":["Good Friday"],"4-1":["Yearly Closing of Account"],"4-7":["Gudi Padava"],"4-14":["Birth Anniversary of Dr. Babasaheb Ambedkar"],"5-1":["May Day"],"5-17":["Id-Ul-Zuha (Bakri Id)"],"8-15":["Independence Day"],"9-4":["Ganesh Chaturthi (1st Day)"],"9-5":["Ganesh Chaturthi (2nd Day)"],"10-2":["Gandhi Jayanti"],"10-9":["Dussehra (Vijaya Dashmi)"],"10-29":["Diwali (Deepavali)"],"12-3":["Feast of St. Francis Xavier"],"12-19":["Goa Liberation Day"],"12-25":["Christmas Day"]},
+"Gujarat":{"1-14":["Makar Sankranti"],"1-26":["Republic Day"],"3-6":["Maha Shivratri (Maha Vad – 13)"],"3-10":["Ramjan-Eid (Eid-Ul-Fitra) (1st Shawaal)"],"3-23":["Holi 2nd Day – Dhuleti"],"3-26":["Good Friday"],"4-1":["Annual Closing of Bank Accounts"],"4-14":["Dr. Baba Saheb Ambedkar Jayanti"],"4-15":["Shree Ram Navmi"],"4-19":["Mahavir Janma Kalyanak"],"5-17":["Bakri-Eid (Eid-Ul-Adha)"],"6-16":["Muharram (Ashoora)"],"8-17":["Raksha Bandhan"],"8-25":["Janmashtami (Shravan Vad-8)"],"9-4":["Samvatsari (Chaturthi Paksha)"],"10-2":["Mahatma Gandhi Jayanti"],"10-29":["Diwali"],"10-30":["Vikram Samvant New Year Day"]},
+"Haryana":{"1-26":["Republic Day"],"2-20":["Guru Ravidas Jayanti"],"3-6":["Maha Shivratri"],"3-10":["Id-Ul-Fitr"],"3-23":["Holi"],"4-1":["Annual Closing of Banks Account (1st April)"],"4-14":["Dr. B. R. Ambedkar Jayanti"],"5-17":["Id-Ul-Zuha (Bakrid)"],"8-15":["Independence Day"],"8-25":["Janmashtami"],"10-2":["Mahatma Gandhi Jayanti"],"10-9":["Dussehra"],"10-15":["Maharishi Valmiki Jayanti"],"10-29":["Diwali"],"10-30":["Vishvakarma Day"],"12-25":["Christmas Day"]},
+"Himachal Pradesh":{"1-26":["Republic Day"],"3-6":["Maha Shivratri"],"3-10":["Id-Ul-Fitr"],"3-23":["Holi"],"3-26":["Good Friday"],"4-15":["Ram Navami /Himachal Day"],"5-17":["Id-Ul-Zuha (Bakrid)"],"5-20":["Bhudha Purnima"],"6-18":["Sant Guru Kabir Jayanti (Prakat Diwas)"],"8-15":["Independence Day"],"8-25":["Janmashtami (Vaishnva)"],"10-2":["Mahatma Gandhi’s Birthday"],"10-15":["Maharishi Valmiki’s Birthday"],"10-18":["Karva Chauth (For Women Employees)"],"10-29":["Diwali (Deepavali)"],"10-31":["Bhai Duj (For Women Employees)"],"11-14":["Guru Nanak’s Birthday"],"12-25":["Christmas Day"]},
+"Jammu & Kashmir":{"1-26":["Republic Day"],"3-5":["Jumat-Ul-Vida"],"3-6":["Mahashivratri","Shab-I-Qadr"],"3-10":["Eid-Ul-Fitr"],"3-23":["Holi (Jammu Province Only)"],"4-1":["Yearly Closing of Banks (Banks Only)"],"4-7":["1st Navratra"],"4-14":["Baisakhi","Birthday of Dr. B. R. Ambedkar"],"5-17":["Eid-Ul-Azha"],"5-18":["Eid-Ul-Azha"],"5-20":["Buddha Purnima"],"6-16":["Ashoora"],"7-5":["Guru Hargobind Ji’s Birthday"],"8-15":["Independence Day","Eid-I-Milad-Ul-Nabi"],"8-20":["Friday Following Eid-I-Milad-Ul-Nabi"],"8-25":["Janamashtami"],"9-23":["Birthday of Maharaja Hari Singh Ji"],"10-2":["Mahatma Gandhi’s Birthday"],"10-9":["Dussehra"],"10-26":["Accession Day"],"10-29":["Diwali"],"11-14":["Guru Nanak Dev Ji’s Birthday"],"12-25":["Christmas Day"]},
+"Jharkhand":{"1-26":["Republic Day"],"3-6":["Maha Shivratri"],"3-10":["Id-Ul-Fitra"],"3-22":["Holika Dahan"],"3-23":["Holi"],"3-26":["Good Friday"],"4-1":["Annual Closing of Bank Accounts"],"4-9":["Sarhul"],"4-14":["Ambedkar Jayanti"],"4-15":["Ram Navami"],"4-19":["Mahaveer Jayanti"],"5-17":["Id-Ul-Zuha (Bakrid)"],"5-20":["Buddha Purnima / Birthday of Pandit Raghunath Murmu"],"6-16":["Muharram"],"8-25":["Janmashtami"],"9-11":["Karma Puja"],"10-2":["Mahatma Gandhi’s Birthday"],"10-7":["Maha Astami"],"10-8":["Maha Navami"],"10-9":["Vijayadashmi"],"10-29":["Depawali"],"11-4":["Soorya Shashti Dala (Sayan Arghya)"],"11-5":["Soorya Shashti Dala (Pratha Arghya)"],"12-25":["Christmas"]},
+"Karnataka":{"1-15":["Uttarayana Punyakala / Makara Sankranti Festival"],"1-26":["Republic Day"],"3-6":["Maha Shivaratri"],"3-10":["Khutub-E-Ramzan"],"3-26":["Good Friday"],"4-1":["Yearly Closing of Bank Accounts"],"4-7":["Ugadi Festival"],"4-14":["Dr. B R Ambedkar Jayanthi"],"5-1":["May Day (Labour Day)"],"5-17":["Bakrid"],"6-16":["Last Day of Moharam"],"9-3":["Kali Muhuruth (Kodagu District Only)"],"9-4":["Varasiddhi Vinayaka Vrata"],"9-29":["Mahalaya Amavasye"],"10-2":["Gandhi Jayanthi"],"10-15":["Valmiki Jayanthi"],"10-18":["Tula Sankramana (Kodagu District Only)"],"10-28":["Naraka Chaturdashi"],"10-30":["Deepavali"],"11-1":["Kannada Rajyosthava"],"11-16":["Kanakadasa Jayanthi"],"12-13":["Huthri (Kodagu District Only)"]},
+"Kerala":{"1-2":["Mannam Jayanthi"],"1-26":["Republic Day"],"3-6":["Maha Shivratri"],"3-10":["Id-Ul-Fitr (Ramzan)"],"3-25":["Maundy Thursday"],"3-26":["Good Friday"],"4-1":["Annual Closing of Accounts of Commercial And Co-Operative Banks"],"4-14":["Dr. B. R. Ambedkar Jayanthi"],"4-15":["Vishu"],"5-1":["May Day"],"5-17":["Id-Ul-Ad’ha (Bakrid)"],"8-24":["Sreekrishna Jayanthi"],"8-28":["Ayyan Kali Jayanthi"],"9-15":["Sree Narayana Guru Jayanthi"],"9-22":["Sree Narayana Guru Samadhi"],"10-2":["Gandhi Jayanthi"],"10-28":["Deepavali"],"12-25":["Christmas"]},
+"Lakshadweep":{"1-15":["Pongal"],"1-26":["Republic Day"],"3-6":["Maha Shivratri"],"3-10":["Id-Ul-Fitr"],"3-23":["Holi"],"3-26":["Good Friday"],"4-1":["Annual Closing of Bank Accounts"],"4-15":["Ram Navami"],"4-19":["Mahavir Jayanti"],"5-17":["Id-Ul-Zuha (Bakrid)"],"5-20":["Budha Purnima"],"6-16":["Muharram"],"8-15":["Independence Day / Navroz","Milad-Un-Nabi Or Id-E-Milad"],"8-25":["Janmashtami (Vaishnav)"],"9-4":["Ganesh Chaturthi / Vinayak Chaturthi"],"9-12":["Onam"],"10-2":["Gandhi Jayanti"],"10-9":["Dussehra (Vijaya Dashmi)"],"10-29":["Diwali (Deepawali)"],"11-14":["Guru Nanak’s Birthday"],"12-25":["Christmas Day"]},
+"Madhya Pradesh":{"1-26":["Republic Day"],"3-6":["Maha Shivratri"],"3-10":["Id-Ul-Fitr"],"3-23":["Holi"],"3-26":["Punya Shukrwar (Good Friday)"],"4-1":["Annual Closing of Bank Account"],"4-15":["Ram Navami"],"4-19":["Mahavir Jayanti"],"5-17":["Id-Ul-Zuha"],"5-20":["Budha Purnima"],"6-16":["Moharram"],"8-17":["Raksha Bandhan"],"8-25":["Janmashtami"],"10-2":["Gandhi Jayanti"],"10-9":["Dussehra (Vijaya Dashmi)"],"10-29":["Deepawali"],"10-30":["Govardhan Puja"],"12-25":["Khrist Jayanti (Christmas)"]},
+"Maharashtra":{"1-26":["Republic Day"],"2-19":["Chhartapati Shivaji Maharaj Jayanti"],"3-6":["Mahashivratri"],"3-10":["Ramzan-Id (Id-Ul-Fitr) (Shawwal-1)"],"3-22":["Holi (Second Day)"],"3-26":["Good Friday"],"4-1":["Annual Closing of Bank Accounts"],"4-7":["Gudhi Padwa"],"4-14":["Dr. Babasaheb Ambedkar Jayanti"],"4-15":["Ram Navami"],"4-19":["Mahavir Janma Kalyanak"],"5-1":["Maharashtra Day"],"5-17":["Bakri Id (Id-Uz-Zuha)"],"5-20":["Buddha Purnima"],"6-16":["Muharram"],"8-15":["Independence Day","Parsi New Year (Shahenshahi)","Id-E-Milad"],"9-4":["Ganesh Chaturthi"],"10-2":["Mahatma Gandhi Jayanti"],"10-9":["Dussehra (Vijayadashami)"],"10-29":["Diwali Amavasya (Lakshmi Pujan)"],"10-30":["Diwali (Balipratipada)"],"11-14":["Guru Nanak Jayanti"],"12-25":["Christmas"]},
+"Manipur":{"1-1":["New Year Day"],"1-19":["Imoinu"],"1-20":["Gaan-Ngai"],"1-26":["Republic Day"],"2-15":["Lui-Ngai-Ni"],"3-10":["Id-Ul-Fitr"],"3-23":["Yaosang 2nd Day"],"3-26":["Good Friday"],"4-1":["Yearly Closing of Banks Account"],"4-7":["Sajibu Nongmapanba (Cheiraoba)"],"4-14":["Cheiraoba"],"5-1":["May Day (Labour Day)"],"5-17":["Id-Ul-Zuha (Bakrid)"],"7-5":["Kang (Rathajatra)"],"8-13":["Patriot’s Day"],"8-15":["Independence Day (Mild-Un-Nabi)"],"10-2":["Gandhi Jayanti"],"10-8":["Durga Ashtami"],"10-29":["Diwali (Dipavali)"],"10-31":["Ningol Chakkouba"],"11-1":["Kut"],"12-25":["Christmas"]},
+"Meghalaya":{"1-1":["New Year's Day"],"1-26":["Republic Day"],"3-10":["Id-Ul-Fitr"],"3-23":["Holi"],"3-26":["Good Friday"],"5-17":["Id-Ul-Zuha (Bakrid)"],"7-12":["Beh Deinkhlam"],"7-17":["Death Anniversary of U Tirot Sing"],"8-15":["Independence Day"],"8-25":["Janmashtami"],"10-2":["Mahatma Gandhi's Birthday"],"10-8":["Maha Navami / Dussehra"],"10-9":["Maha Dashmi"],"10-29":["Diwali (Deepavali)"],"11-12":["Wangala Festival"],"11-23":["Seng Kut Snem"],"12-12":["Death Anniversary of Pa-Togan Nengminja Sangma"],"12-18":["Death Anniversary of U Soso Tham"],"12-24":["Christmas Festival"],"12-25":["Christmas Festival"],"12-26":["Christmas Festival"],"12-30":["Death Anniversary of U Kiang Nongbah"]},
+"Mizoram":{"1-1":["New Year’s Day"],"1-2":["New Year’s Day Celebration"],"1-11":["Missionary Day"],"1-26":["Republic Day"],"2-20":["State Day"],"3-5":["Chapchar Kut"],"3-10":["Id-Ul-Fitr"],"3-23":["Holi"],"3-26":["Good Friday"],"4-1":["Annual Closing of Bank Accounts"],"4-15":["Ram Navami"],"5-17":["Id –Ul –Zuha (Bakrid)"],"5-20":["Buddha Purnima"],"6-15":["Yma Day"],"6-30":["Remna Ni"],"7-6":["Mhip Day"],"8-15":["Independence Day"],"10-2":["Mahatma Gandhi’s Birthday"],"10-8":["Dussehra (Mahanavni)"],"10-29":["Dussehra (Deepavali)"],"12-24":["Christmas Eve"],"12-25":["Christmas Day"],"12-27":["Christmas Celebration"],"12-28":["Christmas Celebration"],"12-31":["New Year’s Eve"]},
+"Nagaland":{"1-1":["New Year’s Day"],"1-26":["Republic Day"],"3-10":["Id-Ul-Fitr"],"3-26":["Good Friday"],"4-1":["Annual Closing of Bank Accounts"],"5-17":["Id-Ul-Zuha (Bakrid)"],"8-15":["Independence Day"],"10-2":["Mahatma Gandhi’s Birthday"],"10-8":["Dussehra (Durga Puja)"],"10-9":["Dussehra (Durga Puja)"],"10-29":["Diwali (Deepavali)"],"11-14":["Guru Nanak’s Birthday"],"12-1":["State Inauguration Day"],"12-24":["Christmas"],"12-25":["Christmas"],"12-26":["Christmas"],"12-27":["Christmas"]},
+"Odisha":{"1-14":["Makar Sankranti"],"1-26":["Republic Day"],"2-11":["Basanta Panchami"],"3-6":["Maha Shivaratri"],"3-10":["Id-Ul-Fitre"],"3-23":["Holi"],"3-26":["Good Friday"],"4-1":["Annual Closing of Bank Accounts"],"4-14":["Dr. B R Ambedkar Jayanti"],"4-15":["Shree Rama Navami"],"6-15":["Raja Sankranti"],"7-5":["Rath Yatra"],"8-17":["Jhulana Purnima"],"8-24":["Janmasthami"],"9-4":["Ganesh Puja"],"10-2":["Gandhi Jayanti"],"10-7":["Maha Asthami"],"10-8":["Maha Navami"],"10-15":["Kumar Purnima"],"10-29":["Diwali"]},
+"Pondicherry & Karaikal":{"1-1":["New Year"],"1-15":["Pongal"],"1-16":["Thiruvalluvar Day / Mattu Pongal"],"1-26":["Republic Day"],"3-10":["Ramzan (Id-Ul-Fitr)"],"3-26":["Good Friday"],"4-1":["Annual Closing of Bank Accounts"],"4-14":["Tamil New Year / Dr Ambedkar’s Birthday"],"5-1":["May Day"],"5-17":["Bakrid (Id-Ul-Alha)"],"8-15":["Independence Day / Milad-Un-Nabi (Birthday of Prophet Mohammad)"],"8-16":["De Jure Transfer Day"],"9-4":["Vinayagar Chathurthi"],"10-2":["Gandhi Jayanthi"],"10-8":["Saraswathi Pooja / Ayudha Pooja"],"10-28":["Deepavali"],"11-1":["Puducherry Liberation Day"],"12-25":["Christmas"]},
+"Mahe":{"1-1":["New Year"],"1-26":["Republic Day"],"3-9":["Ramzan (Id-Ul-Fitr)"],"3-26":["Good Friday"],"4-1":["Annual Closing of Bank Accounts"],"4-14":["Vishu 1st Day / Dr. Ambedkar’s Birthday"],"4-15":["Vishu 2nd Day"],"5-1":["May Day"],"5-17":["Bakrid (Id-Ul-Alha)"],"8-15":["Independence Day / Milad-Un-Nabi (Birthday of Prophet Mohammad)"],"8-16":["De Jure Transfer Day"],"9-11":["Onam 1st Day"],"10-2":["Gandhi Jayanthi"],"10-9":["Maha Navami"],"10-15":["St. Theresa Festival"],"10-28":["Deepavali"],"11-1":["Puducherry Liberation Day"],"12-25":["Christmas"]},
+"Yanam":{"1-1":["New Year"],"1-15":["Pongal (Makara Sankranthi)"],"1-26":["Republic Day"],"3-10":["Ramzan (Id-Ul-Fitr)"],"3-26":["Good Friday"],"4-1":["Annual Closing of Bank Accounts"],"4-7":["Ugadi"],"4-14":["Dr. Ambedkar’s Birthday"],"5-1":["May Day"],"5-17":["Bakrid (Id-Ul-Alha)"],"8-15":["Independence Day / Milad-Un-Nabi (Birthday of Prophet Mohammad)"],"8-16":["De Jure Transfer Day"],"9-4":["Vinayagar Chathurthi"],"10-2":["Gandhi Jayanthi"],"10-8":["Maha Navami / Ayudha Pooja"],"10-29":["Deepavali"],"11-1":["Puducherry Liberation Day"],"12-25":["Christmas"]},
+"Punjab":{"1-26":["Republic Day"],"2-20":["Birth Day of Sri Guru Ravidas Ji"],"3-6":["Maha Shivratri"],"3-10":["Id-Ul-Fitr"],"3-23":["Holi"],"4-1":["Bank Holiday (Annual Account Closing Day)"],"4-14":["Vaisakhi"],"5-17":["Eid-Ul-Zuha (Bakrid)"],"8-15":["Independence Day"],"8-25":["Janam Ashtami"],"10-2":["Birthday of Mahatma Gandhi Ji"],"10-9":["Dussehra"],"10-15":["Birthday of Maharishi Valmiki Ji"],"10-29":["Diwali"],"12-3":["Martyrdom Day of Sri Guru Teg Bahadur Ji"],"12-28":["Shaheedi Sabha, Shri Fatehgarh Sahib"]},
+"Rajasthan":{"1-26":["Republic Day"],"3-6":["Maha Shivratri"],"3-10":["Id-Ul-Fitr"],"3-23":["Dhulandi"],"4-1":["Annual Closing of Bank Accounts"],"4-14":["Dr. Ambedkar Jayanti"],"4-15":["Ramnavami"],"4-19":["Shri Mahaveer Jayanti"],"5-17":["Eid-Ul-Zuha"],"6-16":["Moharram (Tazia)"],"8-17":["Rakshabandhan"],"8-25":["Srikrishna Janmashtami"],"9-30":["Navaratra Asthapna"],"10-2":["Mahatma Gandhi Jayanti"],"10-29":["Deepavali"],"10-30":["Goverdhan Puja"]},
+"Sikkim":{"1-1":["New Year’s Day"],"1-15":["Maghe Sankranti"],"1-26":["Republic Day"],"2-7":["Losar"],"3-10":["Id-Ul-Fitr"],"3-22":["Holi"],"3-26":["Good Friday"],"4-1":["Annual Closing of Bank Accounts"],"4-14":["Dr B R Ambedkar Jayanti"],"4-15":["Ramnawami (Chaite Dasain)"],"5-16":["State Day"],"6-18":["Saga Dawa"],"7-13":["Bhanu Jayanti"],"8-6":["Drukpa Tshe-Zi"],"8-8":["Tendong Lho Rum Faat"],"8-15":["Independence Day"],"8-25":["Janmasthami"],"9-15":["Pang Lhabsol"],"10-2":["Gandhi Jayanti"],"10-11":["Durga Puja (Dasain)"],"10-12":["Durga Puja (Dasain)"],"10-29":["Laxmi Puja (Deepawali)"],"10-30":["Laxmi Puja (Deepawali)"],"10-31":["Laxmi Puja (Deepawali)"],"12-25":["Christmas"],"12-29":["Losoong / Namsoong"],"12-30":["Losoong / Namsoong"],"12-31":["Losoong / Namsoong"]},
+"Tamil Nadu":{"1-1":["New Year’s Day"],"1-15":["Pongal"],"1-16":["Thiruvalluvar Day"],"1-17":["Uzhavar Thirunal"],"1-22":["Thai Poosam"],"1-26":["Republic Day"],"3-10":["Ramzan (Idu’l Fitr)"],"3-26":["Good Friday"],"4-1":["Annual Closing of Accounts For Commercial Banks And Co-Operative Banks"],"4-7":["Telgu New Year’s Day"],"4-14":["Tamil New Year’s Day / Dr. B R Ambedkar’s Birthday"],"4-19":["Mahaveer Jayanthi"],"5-1":["May Day"],"5-17":["Bakrid (Idul Zuha)"],"6-15":["Muharram (Yaom-E-Shahadath)"],"8-15":["Independence Day","Milad-Un-Nabi (Prophet’s Birthday)"],"8-25":["Krishna Jayanthi"],"9-4":["Vinayakar Chathurthi"],"10-2":["Gandhi Jayanthi"],"10-8":["Ayutha Pooja"],"10-9":["Vijaya Dasami"],"10-28":["Deepavali"],"12-25":["Christmas"]},
+"Telangana":{"1-15":["Sankranti"],"1-26":["Republic Day"],"3-6":["Maha Shivaratri"],"3-10":["Eid-Ul-Fitr (Ramzan)"],"3-22":["Holi"],"3-26":["Good Friday"],"4-1":["Annual Closing of Accounts Day"],"4-5":["Babu Jagjivan Ram’s Birthday"],"4-7":["Ugadi"],"4-14":["Dr. B R Ambedkar’s Birthday"],"4-15":["Sri Rama Navami"],"5-1":["May Day"],"5-17":["Eidul Azha (Bakrid)"],"6-15":["Shahadat Imam Hussain (R.A.) 10th Moharam"],"8-15":["Independence Day","Eid Miladun Nabi"],"8-26":["Sri Krishna Astami"],"9-4":["Vinayaka Chavithi"],"10-2":["Mahatma Gandhi Jayanthi"],"10-9":["Vijaya Dasami"],"10-29":["Deepavali"],"11-14":["Kartika Purnima / Guru Nanak’s Birthday"],"12-25":["Christmas"]},
+"Tripura":{"1-26":["Republic Day"],"2-11":["Saraswati Puja"],"3-10":["Id-Ul-Fitr"],"3-23":["Holi"],"4-1":["Yearly Bank Closing Day"],"4-14":["Biju / Buisu Festival"],"4-15":["Bengali New Year’s Day"],"4-21":["Garia Puja"],"5-17":["Id-Ul-Zuha (Bakrid)"],"5-20":["Buddha Purnima"],"5-26":["Birthday of Kazi Nazrul Islam"],"6-16":["Muharram"],"7-27":["Ker Puja"],"8-19":["Birthday of Maharaja Bir Bikram Kishore Manikya Bahadur"],"10-6":["Maha Saptami"],"10-7":["Maha Ashtami"],"10-8":["Maha Navami"],"10-15":["Laxmi Puja"],"10-29":["Diwali"]},
+"Uttar Pradesh":{"1-14":["Makar Sankranti"],"1-26":["Republic Day"],"2-20":["Sant Ravi Das Jayanti"],"3-6":["Mahashivratri"],"3-10":["Id-Ul-Fitr"],"3-22":["Holika Dahan"],"3-23":["Holi"],"3-26":["Good Friday"],"4-1":["Annual Account Closing of Commercial Banks"],"4-14":["Dr. Bhimrao Ambedkarji’s Birthday"],"4-15":["Ram Navami"],"4-19":["Mahaveer Jayanti"],"5-17":["Id-Ul-Zuha (Bakrid)"],"5-20":["Buddha Purnima"],"6-16":["Moharram"],"8-15":["Independence Day / Eid-E-Milad / Barawafat"],"8-17":["Raksha Bandhan"],"8-24":["Janmashtami"],"10-2":["Mahatma Gandhi Jayanti"],"10-8":["Dusshera (Mahanavmi)"],"10-9":["Vijayadashmi"],"10-29":["Deepavali"],"10-30":["Gowardhan Pooja"],"10-31":["Bhaiyaduj / Chitra Gupt Jayanti"],"11-14":["Gurunanak Jayanti / Kartik Purnima"],"12-12":["Hazrat Ali’s Birthday"],"12-25":["Christmas Day"]},
+"Uttarakhand":{"1-26":["Republic Day"],"3-6":["Mahashiv Ratri"],"3-10":["Id-Ul-Fitr"],"3-21":["Holika Dahan"],"3-22":["Holi"],"3-26":["Good Friday"],"4-1":["Annual Closing of Accounts For Commercial Banks"],"4-14":["Dr. Bhim Rao Ambedkar Jayanti"],"4-15":["Ram Navami"],"5-17":["Id-Ul-Zuha (Bakrid)"],"5-20":["Buddha Poornima"],"7-17":["Harela"],"8-15":["Independence Day","Eid-E-Milad / Milad-Un-Nabi Barawafat"],"8-17":["Raksha Bandhan"],"8-24":["Janmashtami"],"10-2":["Mahatma Gandhi Jayanti"],"10-9":["Dusshera (Vijyadashmi)"],"10-29":["Deepavali"],"10-30":["Deepavali (Gowardhan Pooja)"],"11-10":["Egaas – Bagwaal"],"11-14":["Gurunanak Jayanti"],"12-25":["Christmas Day"]},
+"West Bengal":{"1-1":["New Year’s Day"],"1-12":["Birthday of Swami Vivekananda"],"1-23":["Netaji’s Birthday"],"1-26":["Republic Day"],"2-11":["Saraswati Puja (Sree Panchami)"],"3-10":["Eid-Ul-Fitr"],"3-22":["Doljatra"],"3-26":["Good Friday"],"4-1":["Yearly Closing of Bank Account"],"4-14":["Birthday of Dr. B R Ambedkar"],"4-15":["Bengali New Year’s Day (Nababarsha)","Ramnavami"],"4-19":["Mahavir Jayanti"],"5-1":["May Day"],"5-17":["Id-Ud-Zoha (Bakrid)"],"5-20":["Buddha Purnima"],"6-16":["Muharram"],"7-6":["Birthday of Dr. Syama Prasad Mookerjee"],"8-25":["Janmastami"],"9-29":["Mahalaya"],"10-2":["Birthday of Gandhi Ji"],"10-6":["Durga Puja, Maha Saptami"],"10-7":["Durga Puja, Maha Astami"],"10-8":["Durga Puja, Maha Nabami"],"10-9":["Durga Puja, Maha Nabami"],"10-15":["Lakshmi Puja"],"10-28":["Kali Puja"],"11-4":["Chhat Puja"],"12-25":["Christmas Day"]}
+};
+const HOLIDAY_DATA = { 2026: HOLIDAY_NAMES_2026, 2027: HOLIDAY_NAMES_2027 };
+
+
+const HOLIDAY_STATE_ALIASES = {
+  'andaman and nicobar':'Andaman & Nicobar','andaman and nicobar islands':'Andaman & Nicobar',
+  'a&n islands':'Andaman & Nicobar','a & n islands':'Andaman & Nicobar','an':'Andaman & Nicobar',
+  'ap':'Andhra Pradesh','andhra':'Andhra Pradesh',
+  'ar':'Arunachal Pradesh',
+  'as':'Assam',
+  'br':'Bihar',
+  'ch':'Chandigarh',
+  'ct':'Chhattisgarh','cg':'Chhattisgarh','chattisgarh':'Chhattisgarh','chattishgarh':'Chhattisgarh',
+  'dn':'Dadra & Nagar Haveli and Daman & Diu','dd':'Dadra & Nagar Haveli and Daman & Diu',
+  'dnhdd':'Dadra & Nagar Haveli and Daman & Diu','dadra and nagar haveli':'Dadra & Nagar Haveli and Daman & Diu',
+  'daman and diu':'Dadra & Nagar Haveli and Daman & Diu',
+  'dadra and nagar haveli and daman and diu':'Dadra & Nagar Haveli and Daman & Diu',
+  'dl':'Delhi','new delhi':'Delhi','nct of delhi':'Delhi','ncr':'Delhi','delhi ncr':'Delhi',
+  'ga':'Goa',
+  'gj':'Gujarat',
+  'hr':'Haryana',
+  'hp':'Himachal Pradesh',
+  'jk':'Jammu & Kashmir','j&k':'Jammu & Kashmir','jammu and kashmir':'Jammu & Kashmir','jammu':'Jammu & Kashmir',
+  'jh':'Jharkhand',
+  'ka':'Karnataka',
+  'keralam':'Kerala',
+  'kl':'Kerala',
+  'la':'Ladakh',
+  'ld':'Lakshadweep',
+  'mp':'Madhya Pradesh',
+  'mh':'Maharashtra',
+  'mn':'Manipur',
+  'ml':'Meghalaya',
+  'mz':'Mizoram',
+  'nl':'Nagaland',
+  'or':'Odisha','od':'Odisha','orissa':'Odisha',
+  'py':'Pondicherry & Karaikal','puducherry':'Pondicherry & Karaikal','pondicherry':'Pondicherry & Karaikal',
+  'karaikal':'Pondicherry & Karaikal',
+  'pb':'Punjab',
+  'rj':'Rajasthan','rajastan':'Rajasthan',
+  'sk':'Sikkim',
+  'tn':'Tamil Nadu','tamilnadu':'Tamil Nadu',
+  'tg':'Telangana','ts':'Telangana','telengana':'Telangana',
+  'tr':'Tripura',
+  'up':'Uttar Pradesh',
+  'uk':'Uttarakhand','ut':'Uttarakhand','uttaranchal':'Uttarakhand','uttrakhand':'Uttarakhand',
+  'wb':'West Bengal','bengal':'West Bengal',
+  'mahe':'Mahe','yanam':'Yanam'
+};
+
+function resolveHolidayState(raw) {
+  if (!raw) return null;
+  const norm = String(raw).trim().toLowerCase().replace(/\./g, '').replace(/\s+/g, ' ');
+  if (!norm) return null;
+  for (const key in HOLIDAY_NAMES_2026) {
+    if (key.toLowerCase() === norm) return key;
+  }
+  if (HOLIDAY_STATE_ALIASES[norm]) return HOLIDAY_STATE_ALIASES[norm];
+  const collapsed = norm.replace(/\s+/g, '');
+  for (const key in HOLIDAY_NAMES_2026) {
+    if (key.toLowerCase().replace(/\s+/g, '') === collapsed) return key;
+  }
+  return null;
+}
+
+function weeklyOffName(dateObj) {
+  const dow = dateObj.getDay();
+  if (dow === 0) return 'Sunday (Weekly Off)';
+  if (dow === 6) {
+    const nth = Math.ceil(dateObj.getDate() / 7);
+    if (nth === 2) return '2nd Saturday (Weekly Off)';
+    if (nth === 4) return '4th Saturday (Weekly Off)';
+  }
+  return null;
+}
+function isWeeklyOff(dateObj) { return weeklyOffName(dateObj) !== null; }
+
+function getHolidayNames(state, year, month, day) {
+  const rec = state && HOLIDAY_DATA[year] && HOLIDAY_DATA[year][state];
+  if (!rec) return null;
+  return rec[month + '-' + day] || null;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// HOLIDAY CALENDAR — home dashboard widget
+// ═══════════════════════════════════════════════════════════════════
+const HOL_CAL_YEARS = Object.keys(HOLIDAY_DATA).map(Number).sort();
+let holCalYear = HOL_CAL_YEARS[0];
+let holCalState = null;     // canonical state key, or null if unresolved
+let holCalMonthIdx = 8;     // 1-12
+
+function populateHolStateSelect() {
+  const sel = document.getElementById('hol-cal-state-select');
+  if (!sel || sel.dataset.filled) return;
+  const opts = Object.keys(HOLIDAY_NAMES_2026).sort();
+  sel.innerHTML = '<option value="">Select state…</option>' +
+    opts.map(s => '<option value="' + esc(s) + '">' + esc(s) + '</option>').join('');
+  sel.dataset.filled = '1';
+}
+
+function initHolidayCalendar(emp) {
+  const card = document.getElementById('hol-cal-card');
+  if (!card) return;
+  populateHolStateSelect();
+  holCalState = resolveHolidayState(emp && emp.s);
+  const today = new Date();
+  const first = HOL_CAL_YEARS[0], last = HOL_CAL_YEARS[HOL_CAL_YEARS.length - 1];
+  const y = today.getFullYear();
+  holCalYear = Math.min(Math.max(y, first), last);
+  holCalMonthIdx = y < first ? 1 : y > last ? 12 : today.getMonth() + 1;
+  const sel = document.getElementById('hol-cal-state-select');
+  if (sel) sel.value = holCalState || '';
+  renderHolidayCalendar();
+}
+
+function holCalNav(delta) {
+  let month = holCalMonthIdx + delta, year = holCalYear;
+  if (month < 1)  { month = 12; year--; }
+  if (month > 12) { month = 1;  year++; }
+  if (!HOL_CAL_YEARS.includes(year)) return;
+  holCalYear = year;
+  holCalMonthIdx = month;
+  renderHolidayCalendar(delta);
+}
+
+function holCalChangeState(val) {
+  holCalState = val || null;
+  renderHolidayCalendar(0);
+}
+
+function renderHolidayCalendar(direction) {
+  const gridEl  = document.getElementById('hol-cal-grid');
+  const monthEl = document.getElementById('hol-cal-month');
+  const listEl  = document.getElementById('hol-cal-list');
+  const prevBtn = document.getElementById('hol-cal-prev');
+  const nextBtn = document.getElementById('hol-cal-next');
+  if (!gridEl) return;
+
+  const year  = holCalYear;
+  const month = holCalMonthIdx;
+  const first = new Date(year, month - 1, 1);
+  const startDow = first.getDay();
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const today = new Date();
+  const isRealMonth = today.getFullYear() === year && (today.getMonth() + 1) === month;
+
+  let html = '';
+  for (let i = 0; i < startDow; i++) html += '<div class="hol-cal-day is-pad"></div>';
+
+  const entries = []; // { day, wk, label } — every listed non-working day this month
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateObj = new Date(year, month - 1, d);
+    const names = holCalState ? getHolidayNames(holCalState, year, month, d) : null;
+    const isHoliday = !!names;
+    const offName = weeklyOffName(dateObj);
+    const isOff = offName !== null;
+    const isToday = isRealMonth && d === today.getDate();
+    const wk = dateObj.toLocaleDateString('en-IN', { weekday: 'short' });
+
+    let cls = 'hol-cal-day';
+    let title = '';
+    if (isHoliday) {
+      cls += ' is-holiday';
+      title = names.join(' • ');
+      entries.push({ day: d, wk, label: title });
+    } else if (isOff) {
+      cls += ' is-off';
+      title = offName;
+      // Only surface 2nd/4th Saturday explicitly in the scannable list (per request);
+      // plain Sundays stay visually muted in the grid without cluttering the list.
+      if (offName.indexOf('Saturday') !== -1) entries.push({ day: d, wk, label: offName });
+    }
+    if (isToday) cls += ' is-today';
+
+    html += '<div class="' + cls + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>'
+          + '<span class="hcd-num">' + d + '</span>'
+          + (isHoliday ? '<span class="hcd-dot"></span>' : '')
+          + '</div>';
+  }
+  gridEl.innerHTML = html;
+
+  if (monthEl) monthEl.textContent = first.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  if (prevBtn) prevBtn.disabled = (month === 1 && year === HOL_CAL_YEARS[0]);
+  if (nextBtn) nextBtn.disabled = (month === 12 && year === HOL_CAL_YEARS[HOL_CAL_YEARS.length - 1]);
+
+  if (listEl) {
+    if (!holCalState) {
+      listEl.innerHTML = '<div class="hol-cal-empty">Select your state above to see this month\u2019s bank holidays.</div>';
+    } else if (!(HOLIDAY_DATA[year] || {})[holCalState]) {
+      listEl.innerHTML = '<div class="hol-cal-empty">The ' + year + ' holiday list for ' + esc(holCalState) + ' is not yet published.</div>';
+    } else if (!entries.length) {
+      listEl.innerHTML = '<div class="hol-cal-empty">No listed bank holidays this month for ' + esc(holCalState) + '.</div>';
+    } else {
+      listEl.innerHTML = entries.map(e =>
+        '<div class="hol-cal-list-item">'
+        + '<div class="hcli-date"><span>' + String(e.day).padStart(2, '0') + '</span><small>' + esc(e.wk) + '</small></div>'
+        + '<div class="hcli-label">' + esc(e.label) + '</div>'
+        + '</div>'
+      ).join('');
+    }
+  }
+
+  const selEl = document.getElementById('hol-cal-state-select');
+  if (selEl && selEl.value !== (holCalState || '')) selEl.value = holCalState || '';
+
+  // Slide in the direction of travel; a state change (direction 0/undefined) just crossfades.
+  const animCls = direction > 0 ? 'cal-anim-next' : direction < 0 ? 'cal-anim-prev' : 'cal-anim-fade';
+  [gridEl, listEl, monthEl].forEach(el => {
+    if (!el) return;
+    el.classList.remove('cal-anim-next', 'cal-anim-prev', 'cal-anim-fade');
+    void el.offsetWidth; // force reflow so the animation restarts every time
+    el.classList.add(animCls);
+  });
+}
+
+
+const holCalPick = holCalChangeState;
+holCalChangeState = function (val) {
+  try { localStorage.setItem('holCalState', val); } catch (e) {}
+  holCalPick(val);
+};
+let savedState = 'Tamil Nadu';
+try { savedState = localStorage.getItem('holCalState') || savedState; } catch (e) {}
+initHolidayCalendar({ s: savedState });
+
+// Next bank holiday highlight
+function updateNextHoliday(){
+  var el=document.getElementById('hol-next');
+  if(!el) return;
+  if(!holCalState){ el.innerHTML='<span class="hol-next-lbl">Next bank holiday</span><b>Select your state</b>'; return; }
+  var today=new Date(); today.setHours(0,0,0,0);
+  var best=null;
+  HOL_CAL_YEARS.forEach(function(y){
+    var rec=(HOLIDAY_DATA[y]||{})[holCalState]; if(!rec) return;
+    Object.keys(rec).forEach(function(k){
+      var p=k.split('-'), d=new Date(y, +p[0]-1, +p[1]);
+      if(d>=today && (!best || d<best.d)) best={d:d, names:rec[k]};
+    });
+  });
+  if(!best){ el.innerHTML='<span class="hol-next-lbl">Next bank holiday</span><b>No upcoming holiday in the published list</b>'; return; }
+  var days=Math.round((best.d-today)/86400000);
+  var when=days===0?'Today':days===1?'Tomorrow':'in '+days+' days';
+  el.innerHTML='<span class="hol-next-lbl">Next bank holiday · '+esc(holCalState)+'</span>'
+    +'<b>'+esc(best.names.join(' • '))+'</b>'
+    +'<span class="hol-next-date">'+best.d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+' · '+when+'</span>';
+}
+var holCalPick2 = holCalChangeState;
+holCalChangeState = function(val){ holCalPick2(val); updateNextHoliday(); };
+updateNextHoliday();
+
+        </script>
       </div>
       <div class="hero-art" role="img" aria-label="AIBOA logo"><div class="aiboa-logo-wrap"><span class="aiboa-ring r1"><i></i></span><span class="aiboa-ring r2"><i></i></span><div class="aiboa-logo"><div class="aiboa-shine"></div></div></div></div>
     </div>
@@ -1189,6 +1625,7 @@ body::after{background:radial-gradient(120% 90% at 50% 40%,transparent 62%,rgba(
   <div class="layout" id="layout" hidden>
     <nav class="rail" id="rail" aria-label="Sections"></nav>
     <div class="col" id="results-top" tabindex="-1">
+      <button type="button" class="pg-back" id="pgBack">&larr; Back</button>
       <div class="profile" id="profile"></div>
       <div class="tools">
         <label class="search">
@@ -1967,7 +2404,7 @@ function setToc(id){
 
 // The sticky bar shows only once the picker has scrolled out of view.
 function updateCtx(){
-  const show=ready&&!pickerVisible;
+  const show=ready&&!pickerVisible&&window.scrollY>140;
   const c=$('#ctx');
   c.classList.toggle('show',show);
   c.inert=!show;
@@ -1976,9 +2413,47 @@ if('IntersectionObserver' in window){
   new IntersectionObserver(([e])=>{pickerVisible=e.isIntersecting;updateCtx();}).observe($('#picker'));
 }
 
+window.addEventListener('scroll',updateCtx,{passive:true});
+
 // ═══════════════════════════════════════════════════
 // ACTIONS
 // ═══════════════════════════════════════════════════
+// Allowances open as their own page: the picker is hidden, and Back (on screen or on the phone) returns to it.
+// After the page opens, glide down to the first allowance section and stop there.
+let glideRaf=0,glideT=0;
+function stopGlide(){clearTimeout(glideT);cancelAnimationFrame(glideRaf);}
+['wheel','touchstart','pointerdown','keydown'].forEach(ev=>window.addEventListener(ev,stopGlide,{capture:true,passive:true}));
+function glide(){
+  const h=$('#results .sec > h2');
+  if(!h)return;
+  const target=()=>{
+    const c=$('#ctx'),bar=getComputedStyle(c).display==='none'?0:c.offsetHeight;
+    const max=document.documentElement.scrollHeight-window.innerHeight;
+    return Math.max(0,Math.min(max,h.getBoundingClientRect().top+window.scrollY-bar-16));
+  };
+  if(reduceMotion){window.scrollTo({top:target(),behavior:'instant'});return;}
+  const from=window.scrollY,t0=performance.now();
+  glideRaf=requestAnimationFrame(function step(t){
+    const k=Math.max(0,Math.min(1,(t-t0)/1800)),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    window.scrollTo({top:from+(target()-from)*e,behavior:'instant'});
+    if(k<1)glideRaf=requestAnimationFrame(step);
+  });
+}
+function showPage(on){
+  stopGlide();
+  document.body.classList.toggle('pg-res',on);
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function openResultsPage(noGlide){
+  if(!ready||document.body.classList.contains('pg-res'))return;
+  if(!(history.state&&history.state.res))history.pushState({res:true},'');
+  showPage(true);
+  if(!noGlide)glideT=setTimeout(glide,700);
+}
+function goBack(){
+  if(history.state&&history.state.res)history.back();else showPage(false);
+}
+window.addEventListener('popstate',e=>showPage(!!(e.state&&e.state.res)&&ready));
 function pickScale(sc){
   const same=groupOf(selScale)===groupOf(sc);
   morph(()=>{
@@ -1986,6 +2461,7 @@ function pickScale(sc){
     if(!isOfficerScale(sc))selRole='Other';
     else if(!same)selRole=null;
     render();
+    if(!isOfficerScale(sc))openResultsPage();
   }).then(()=>{
     if(isOfficerScale(sc)&&!selRole){
       const p=$('#posting');p.classList.remove('nudge');void p.offsetWidth;p.classList.add('nudge');
@@ -1993,7 +2469,7 @@ function pickScale(sc){
   });
 }
 function pickRole(r){
-  morph(()=>{selRole=r;render();});
+  morph(()=>{selRole=r;render();openResultsPage();});
 }
 $$('.g').forEach(b=>b.addEventListener('click',()=>pickScale(b.dataset.scale)));
 $$('.rolebtn').forEach(b=>b.addEventListener('click',()=>pickRole(b.dataset.role)));
@@ -2007,10 +2483,8 @@ $$('[role=radiogroup]').forEach(g=>g.addEventListener('keydown',e=>{
 }));
 $('#q').addEventListener('input',()=>applyFilter(true));
 $('#hideNA').addEventListener('change',()=>applyFilter(true));
-$('#ctxChange').addEventListener('click',()=>{
-  $('#picker').scrollIntoView({behavior,block:'start'});
-  setTimeout(()=>{const b=$('.g[aria-checked="true"]');if(b)b.focus({preventScroll:true});},reduceMotion?0:400);
-});
+$('#ctxChange').addEventListener('click',goBack);
+$('#pgBack').addEventListener('click',goBack);
 
 // ═══════════════════════════════════════════════════
 // PICTORIAL / MOTION ENHANCEMENTS
@@ -2321,6 +2795,7 @@ function runSearch(){
 }
 function jumpTo(e){
   closeSearch(true);
+  openResultsPage(true);
   var q=document.getElementById('q');if(q&&q.value){q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));}
   var hn=document.getElementById('hideNA');if(hn&&hn.checked&&e.classList.contains('na')){hn.checked=false;hn.dispatchEvent(new Event('change',{bubbles:true}));}
   setTimeout(function(){e.scrollIntoView({behavior:S.motion?'smooth':'auto',block:'center'});e.classList.remove('ts-flash');void e.offsetWidth;e.classList.add('ts-flash');setTimeout(function(){e.classList.remove('ts-flash');},2300);say('Here you go!',2200);},60);
@@ -2523,6 +2998,7 @@ if(!RM)addEventListener("scroll",hwKick,{passive:true});
 var top=document.querySelector(".top");
 var dock=el("div","hw-dock");
 dock.innerHTML=
+ '<button type="button" class="hw-home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></button>'+
  '<button type="button" class="hw-share" aria-label="Share full-page PDF" title="Share PDF"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/></svg></button>'+
  '<button type="button" class="hw-top" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>';
 document.body.appendChild(dock);hwAfterPaint(function(){setTimeout(function(){dock.classList.add("hw-on");},450);});
@@ -2531,6 +3007,7 @@ var scQ=false;
 function onScroll(){if(scQ)return;scQ=true;requestAnimationFrame(function(){scQ=false;var y=scrollY;if(top)top.classList.toggle("hw-shrunk",y>40);topBtn.classList.toggle("show",y>650);});}
 addEventListener("scroll",onScroll,{passive:true});onScroll();
 topBtn.addEventListener("click",function(){scrollTo({top:0,behavior:RM?"auto":"smooth"});});
+dock.querySelector(".hw-home").addEventListener("click",function(){try{sessionStorage.setItem("hw-home-calendar","1");sessionStorage.removeItem("hw-home-top");}catch(e){}if("scrollRestoration" in history)history.scrollRestoration="manual";var cal=document.getElementById("holiday-calendar")||document.getElementById("hol-cal-card");if(cal){var hdr=document.querySelector(".top");var y=cal.getBoundingClientRect().top+window.scrollY-((hdr?hdr.getBoundingClientRect().height:0)+8);try{window.scrollTo({top:Math.max(0,y),left:0,behavior:"instant"});}catch(e){window.scrollTo(0,Math.max(0,y));}}location.reload();});
 var toast=el("div","hw-toast");toast.setAttribute("role","status");document.body.appendChild(toast);
 var toastT=null;
 function say(msg){toast.textContent=msg;toast.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){toast.classList.remove("show");},2600);}
